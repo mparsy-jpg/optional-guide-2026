@@ -368,6 +368,32 @@
     </div>
   </div>
 
+  <!-- SHORTCUT / HOME SCREEN PROMPT BANNER (iOS + Android) -->
+  <div id="shortcut-banner" class="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-6 sm:max-w-md bg-slate-900 text-white border border-slate-700 rounded-2xl shadow-2xl p-4 z-50 hidden">
+    <div class="flex items-start gap-3">
+      <div class="p-2 rounded-xl bg-red-600/20 text-red-400 shrink-0">
+        <i data-lucide="smartphone" class="w-5 h-5"></i>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p id="shortcut-prompt-text" class="text-sm font-semibold text-white leading-snug">
+          Would you like to save this website as a shortcut?
+        </p>
+        <p id="shortcut-instructions" class="text-xs text-slate-300 mt-1 leading-relaxed"></p>
+        <div class="flex items-center gap-2 mt-3">
+          <button id="shortcut-install-btn" type="button" onclick="triggerShortcutInstall()" class="hidden bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition">
+            Add Shortcut
+          </button>
+          <button id="shortcut-dismiss-btn" type="button" onclick="dismissShortcutBanner()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3.5 py-2 rounded-xl transition">
+            Not now
+          </button>
+        </div>
+      </div>
+      <button type="button" onclick="dismissShortcutBanner()" aria-label="Close" class="text-slate-400 hover:text-white p-1">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+
   <!-- FOOTER -->
   <footer class="bg-slate-900 text-slate-400 text-xs py-10 border-t border-slate-800 mt-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
@@ -607,6 +633,58 @@
       }
     };
 
+    const shortcutCopy = {
+      en: {
+        question: "Would you like to save this website as a shortcut?",
+        ios: "Tap Share (the square with an arrow), scroll down, and tap \"Add to Home Screen\".",
+        android: "Tap \"Add Shortcut\" to pin Jonview 2026 to your home screen.",
+        install: "Add Shortcut",
+        dismiss: "Not now"
+      },
+      fr: {
+        question: "Souhaitez-vous enregistrer ce site comme raccourci ?",
+        ios: "Touchez Partager, faites défiler, puis touchez « Sur l'écran d'accueil ».",
+        android: "Touchez « Ajouter un raccourci » pour épingler Jonview 2026.",
+        install: "Ajouter un raccourci",
+        dismiss: "Plus tard"
+      },
+      de: {
+        question: "Möchten Sie diese Website als Verknüpfung speichern?",
+        ios: "Tippen Sie auf Teilen, scrollen Sie nach unten und wählen Sie „Zum Home-Bildschirm“.",
+        android: "Tippen Sie auf „Verknüpfung hinzufügen“, um Jonview 2026 anzuheften.",
+        install: "Verknüpfung hinzufügen",
+        dismiss: "Später"
+      },
+      nl: {
+        question: "Wilt u deze website opslaan als snelkoppeling?",
+        ios: "Tik op Delen, scrol omlaag en tik op \"Zet op beginscherm\".",
+        android: "Tik op \"Snelkoppeling toevoegen\" om Jonview 2026 vast te pinnen.",
+        install: "Snelkoppeling toevoegen",
+        dismiss: "Niet nu"
+      },
+      it: {
+        question: "Vuoi salvare questo sito come collegamento?",
+        ios: "Tocca Condividi, scorri in basso e tocca \"Aggiungi alla schermata Home\".",
+        android: "Tocca \"Aggiungi collegamento\" per fissare Jonview 2026.",
+        install: "Aggiungi collegamento",
+        dismiss: "Non ora"
+      },
+      es: {
+        question: "¿Desea guardar este sitio web como acceso directo?",
+        ios: "Toca Compartir, desliza hacia abajo y toca \"Agregar a inicio\".",
+        android: "Toca \"Agregar acceso directo\" para anclar Jonview 2026.",
+        install: "Agregar acceso directo",
+        dismiss: "Ahora no"
+      },
+      pt: {
+        question: "Deseja salvar este site como um atalho?",
+        ios: "Toque em Compartilhar, role para baixo e toque em \"Adicionar à Tela de Início\".",
+        android: "Toque em \"Adicionar atalho\" para fixar o Jonview 2026.",
+        install: "Adicionar atalho",
+        dismiss: "Agora não"
+      }
+    };
+
     const initialTips = [
       {
         id: "taxes",
@@ -660,7 +738,7 @@
         id: "commercial",
         icon: "shopping-bag",
         title: { en: "Commercial Services & Store Hours", fr: "Commerces et Horaires", de: "Geschäfte & Öffnungszeiten", nl: "Winkels & Openingstijden", it: "Negozi e Orari Commerciali", es: "Comercio y Horarios de Tiendas", pt: "Comércio e Horários" },
-        desc: { en: "Most stores open 9:00 to 18:00 on weekdays. Malls open until 21:00. Weekend hours vary by province, and some smaller stores may be closed on Sundays.", fr: "Magasins ouverts de 9h00 à 18h00 en semaine. Centres commerciaux ouverts jusqu'à 21h00. Les horaires du week-end varient selon la province.", de: "Geschäfte unter der Woche meist 9:00 bis 18:00 Uhr geöffnet. Einkaufszentren bis 21:00 Uhr. Am Wochenende abweichende Zeiten.", nl: "Winkels open van 9:00 tot 18:00 uur op werkdagen. Winkelcentra tot 21:00 uur. Weekenduren variëren per provincie; sommige winkels dicht op zondag.", it: "Negozi aperti dalle 9:00 alle 18:00 nei giorni feriali. Centri commerciali fino alle 21:00. Gli orari nel fine settimana variano da provincia a provincia.", es: "Tiendas abiertas de 9:00 a 18:00 entre semana. Centros comerciales hasta las 21:00. En fines de semana los horarios varían según la provincia.", pt: "Lojas abertas das 9:00 às 18:00 nos dias úteis. Shopping centers abertos até às 21:00. Horários de fim de semana variam por província." }
+        desc: { en: "Most stores open 9:00 to 18:00 on weekdays. Malls open until 21:00. Weekend hours vary by province, and some smaller stores may be closed on Sundays.", fr: "Magasins ouverts de 9h00 à 18h00 en semaine. Centres commerciaux ouverts jusqu'à 21h00. Les horaires du week-end varient selon la province.", de: "Geschäfte unter der Woche meist 9:00 bis 18:00 Uhr geöffnet. Einkaufszentren bis 21:00 Uhr. Am Wochenende abweichende Zeiten.", nl: "Winkels open van 9:00 tot 18:00 uur op werkdagen. Winkelcentra tot 21:00 uur. Weekenduren variëren per provincie; sommige winkels dicht op zondag.", it: "Negozi aperti dalle 9:00 alle 18:00 nei giorni feriali. Centri commerciali fino alle 21:00. Gli orari nel fine settimana variano da provincia a provincia.", es: "Tiendas abiertas de 9:00 a 18:00 entre semana. Centros comerciales hasta las 21:00. En fines de semana los horarios variían según la provincia.", pt: "Lojas abertas das 9:00 às 18:00 nos dias úteis. Shopping centers abertos até às 21:00. Horários de fim de semana variam por província." }
       },
       {
         id: "hotel-expenses",
@@ -671,9 +749,6 @@
     ];
 
     const initialActivities = [
-      // ==========================================
-      // 1. BRITISH COLUMBIA (WEST)
-      // ==========================================
       {
         id: "act-vanc-1",
         destination: "Vancouver",
@@ -764,10 +839,6 @@
           pt: "Partidas do Lago Green em Whistler"
         }
       },
-
-      // ==========================================
-      // 2. ALBERTA
-      // ==========================================
       {
         id: "act-2",
         destination: "Banff",
@@ -894,10 +965,6 @@
           pt: "Partidas garantidas. Idade mínima 18 anos."
         }
       },
-
-      // ==========================================
-      // 3. ONTARIO
-      // ==========================================
       {
         id: "act-10",
         destination: "Rockport",
@@ -970,10 +1037,6 @@
           pt: "Aberto de dia e à noite"
         }
       },
-
-      // ==========================================
-      // 4. QUEBEC (EAST)
-      // ==========================================
       {
         id: "act-14",
         destination: "Quebec City",
@@ -1016,6 +1079,7 @@
     let editMode = false;
     let activities = [];
     let tips = [];
+    let deferredInstallPrompt = null;
 
     function getProvinceLabel(prov) {
       const dict = uiTranslations[currentLang] || uiTranslations.en;
@@ -1045,6 +1109,7 @@
       renderStaticTranslations();
       renderActivities();
       renderTips();
+      initShortcutPrompt();
 
       if (window.lucide) lucide.createIcons();
     }
@@ -1054,6 +1119,7 @@
       renderStaticTranslations();
       renderActivities();
       renderTips();
+      updateShortcutCopy();
     }
 
     function renderStaticTranslations() {
@@ -1075,6 +1141,81 @@
           pt: "Pesquisar atividades por título, local ou palavra-chave..."
         };
         searchInput.placeholder = placeholders[currentLang] || placeholders.en;
+      }
+    }
+
+    function isStandaloneMode() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function isIosDevice() {
+      return /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+    }
+
+    function isAndroidDevice() {
+      return /android/i.test(window.navigator.userAgent);
+    }
+
+    function updateShortcutCopy() {
+      const copy = shortcutCopy[currentLang] || shortcutCopy.en;
+      const qEl = document.getElementById('shortcut-prompt-text');
+      const iEl = document.getElementById('shortcut-instructions');
+      const btnEl = document.getElementById('shortcut-install-btn');
+      const dBtnEl = document.getElementById('shortcut-dismiss-btn');
+
+      if (qEl) qEl.textContent = copy.question;
+      if (btnEl) btnEl.textContent = copy.install;
+      if (dBtnEl) dBtnEl.textContent = copy.dismiss;
+      if (iEl) {
+        iEl.textContent = deferredInstallPrompt ? copy.android : copy.ios;
+      }
+    }
+
+    function showShortcutBanner() {
+      if (isStandaloneMode()) return;
+      if (localStorage.getItem('jonview_shortcut_dismissed') === '1') return;
+
+      const banner = document.getElementById('shortcut-banner');
+      const installBtn = document.getElementById('shortcut-install-btn');
+      if (!banner) return;
+
+      updateShortcutCopy();
+      if (installBtn) {
+        installBtn.classList.toggle('hidden', !deferredInstallPrompt);
+      }
+      banner.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function dismissShortcutBanner() {
+      localStorage.setItem('jonview_shortcut_dismissed', '1');
+      document.getElementById('shortcut-banner')?.classList.add('hidden');
+    }
+
+    async function triggerShortcutInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      dismissShortcutBanner();
+    }
+
+    function initShortcutPrompt() {
+      if (isStandaloneMode() || localStorage.getItem('jonview_shortcut_dismissed') === '1') return;
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        setTimeout(showShortcutBanner, 1200);
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        dismissShortcutBanner();
+      });
+
+      if (isIosDevice() || isAndroidDevice()) {
+        setTimeout(showShortcutBanner, 1500);
       }
     }
 
@@ -1393,4 +1534,3 @@
   </script>
 </body>
 </html>
-```[cite: 2]
