@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jonview - Optional Activities & Travel Guide 2026</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canada: {
+              red: '#D82A2A',
+              darkRed: '#9E1212',
+              navy: '#0F172A',
+              blue: '#1E3A8A',
+              lightBlue: '#EFF6FF',
+              gold: '#D97706'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .editable-active {
+      outline: 2px dashed #3b82f6 !important;
+      outline-offset: 3px;
+      border-radius: 4px;
+      background-color: rgba(239, 246, 255, 0.7);
+      cursor: text;
+    }
+    .editable-active:hover {
+      background-color: rgba(219, 234, 254, 0.9);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+    }
+    .hero-gradient {
+      background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 50%, #1E40AF 100%);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-red-500 selection:text-white">
+
+  <!-- TOP NOTICE BAR & EDIT MODE HEADER -->
+  <div class="bg-slate-900 text-white text-xs sm:text-sm py-2 px-4 shadow-inner sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="season-badge" class="font-medium text-slate-300">Jonview • Season 2026 Guide</span>
+      </div>
+
+      <div class="flex items-center gap-3 ml-auto">
+        <!-- Language Selector -->
+        <div class="flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700">
+          <i data-lucide="globe" class="w-4 h-4 text-slate-400"></i>
+          <select id="lang-select" onchange="changeLanguage(this.value)" class="bg-transparent text-xs sm:text-sm font-semibold text-white focus:outline-none cursor-pointer">
+            <option value="en" class="bg-slate-900">English</option>
+            <option value="fr" class="bg-slate-900">Français</option>
+            <option value="de" class="bg-slate-900">Deutsch</option>
+            <option value="nl" class="bg-slate-900">Nederlands</option>
+            <option value="it" class="bg-slate-900">Italiano</option>
+            <option value="es" class="bg-slate-900">Español</option>
+            <option value="pt" class="bg-slate-900">Português</option>
+          </select>
+        </div>
+
+        <!-- Hidden Edit Mode Toggle Button (Unlocked via ?admin=true or ?edit=secret) -->
+        <button id="edit-toggle-btn" onclick="toggleEditMode()" class="hidden items-center gap-1.5 px-3 py-1 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
+          <i data-lucide="edit-3" class="w-4 h-4 text-yellow-400"></i>
+          <span id="edit-mode-label">Edit Mode</span>
+        </button>
+
+        <!-- Admin Control Group (Visible when edit mode active) -->
+        <div id="admin-actions" class="hidden flex items-center gap-2">
+          <button onclick="saveChanges()" class="flex items-center gap-1 bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg text-xs font-semibold shadow transition">
+            <i data-lucide="save" class="w-3.5 h-3.5"></i>
+            <span data-i18n="save_btn">Save</span>
+          </button>
+          <button onclick="exportData()" class="flex items-center gap-1 bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 rounded-lg text-xs font-semibold shadow transition" title="Export JSON">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          </button>
+          <button onclick="resetData()" class="flex items-center gap-1 bg-rose-700 hover:bg-rose-600 text-white px-2.5 py-1 rounded-lg text-xs font-semibold shadow transition" title="Reset to Default">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN NAVIGATION & HERO BANNER -->
+  <header class="hero-gradient text-white relative overflow-hidden shadow-xl">
+    <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+    
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 relative z-10">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-b border-white/10 pb-8">
+        <div>
+          <div class="flex items-center gap-3 mb-8">
+            <!-- Official Jonview All-White Logo -->
+            <img src="Jonview_allwhite.png" alt="Jonview" class="h-12 sm:h-16 w-auto object-contain">
+          </div>
+          <h1 data-i18n="hero_title" id="editable-hero-title" class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+            WELCOME TO CANADA!
+          </h1>
+          <p data-i18n="hero_subtitle" id="editable-hero-subtitle" class="mt-2 text-slate-300 max-w-2xl text-sm sm:text-base">
+            On behalf of our foreign travel partners and Jonview, we extend a hearty Canadian welcome to you! Discover our selection of optional activities and key travel tips to enrich your journey.
+          </p>
+        </div>
+
+        <!-- Quick Contacts Widget -->
+        <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20 w-full md:w-auto shadow-2xl flex flex-col gap-3">
+          <div class="text-xs font-semibold text-red-300 uppercase tracking-wider flex items-center gap-1.5">
+            <i data-lucide="headphones" class="w-4 h-4"></i>
+            <span data-i18n="support_title">Customer Service & Assistance</span>
+          </div>
+          <div class="flex flex-col gap-2 text-xs sm:text-sm">
+            <div class="bg-white/10 rounded-xl p-2.5 border border-white/10">
+              <a href="tel:18885668439" class="flex items-center justify-between gap-2 font-medium hover:text-emerald-300 transition">
+                <span class="flex items-center gap-2">
+                  <i data-lucide="phone" class="w-4 h-4 text-emerald-400"></i>
+                  <span>Toll Free: <strong>1-888-566-8439</strong></span>
+                </span>
+                <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase" data-i18n="badge_247">24/7 Available</span>
+              </a>
+            </div>
+            
+            <div class="bg-white/10 rounded-xl p-2.5 border border-white/10 space-y-1">
+              <a href="https://wa.me/14372935020" target="_blank" class="flex items-center gap-2 font-medium hover:text-emerald-300 transition">
+                <i data-lucide="message-square" class="w-4 h-4 text-emerald-400"></i>
+                <span>WhatsApp: <strong>+1 (437) 293-5020</strong></span>
+              </a>
+              <p class="text-[11px] text-slate-300 italic pl-6" data-i18n="whatsapp_hours">
+                Oct 1–Apr 30: 08:00–20:00 EST • May 1–Sep 30: 08:00–21:30 EST
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Navigation Tabs -->
+      <div class="flex gap-4 mt-6">
+        <a href="#activities-section" class="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-xl font-semibold shadow-lg transition text-sm">
+          <i data-lucide="compass" class="w-4 h-4"></i>
+          <span data-i18n="nav_activities">Browse Activities</span>
+        </a>
+        <a href="#tips-section" class="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white px-5 py-2.5 rounded-xl font-semibold backdrop-blur-md transition text-sm">
+          <i data-lucide="info" class="w-4 h-4"></i>
+          <span data-i18n="nav_tips">Essential Travel Tips</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-grow w-full space-y-12">
+
+    <!-- OPTIONAL ACTIVITIES DIRECTORY SECTION -->
+    <section id="activities-section" class="scroll-mt-20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <div class="flex items-center gap-2 text-red-600 font-bold text-xs uppercase tracking-widest">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span data-i18n="opt_act_header">Enhance Your Experience</span>
+          </div>
+          <h2 data-i18n="activities_title" id="editable-act-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+            Optional Activities 2026
+          </h2>
+          <p data-i18n="activities_subtitle" class="text-slate-600 text-sm mt-1">
+            All prices are per person and include applicable taxes. A minimum number of participants is required for most activities.
+          </p>
+        </div>
+
+        <!-- Add Activity Button (Admin Mode) -->
+        <button id="add-activity-btn" onclick="openAddModal()" class="hidden items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow transition">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span data-i18n="add_act_btn">Add New Activity</span>
+        </button>
+      </div>
+
+      <!-- FILTER & SEARCH BAR -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 mb-8 space-y-4">
+        <div class="flex flex-col md:flex-row gap-3">
+          <div class="relative flex-grow">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input type="text" id="search-input" oninput="applyFilters()" placeholder="Search activities by title, location or keyword..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+          </div>
+
+          <div class="w-full md:w-56">
+            <select id="region-filter" onchange="applyFilters()" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+              <option value="ALL" data-i18n="filter_all_dest">All Destinations</option>
+              <option value="Vancouver">Vancouver</option>
+              <option value="Victoria">Victoria</option>
+              <option value="Whistler">Whistler</option>
+              <option value="Banff">Banff</option>
+              <option value="Jasper">Jasper</option>
+              <option value="Rockport">Rockport (1000 Islands)</option>
+              <option value="Niagara Falls">Niagara Falls</option>
+              <option value="Quebec City">Quebec City</option>
+              <option value="Wendake">Wendake</option>
+            </select>
+          </div>
+
+          <!-- PROVINCE FILTER -->
+          <div class="w-full md:w-56">
+            <select id="province-filter" onchange="applyFilters()" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+              <option value="ALL" data-i18n="filter_all_prov">All Provinces</option>
+              <option value="British Columbia">British Columbia</option>
+              <option value="Alberta">Alberta</option>
+              <option value="Ontario">Ontario</option>
+              <option value="Quebec">Quebec</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100 text-xs">
+          <span class="text-slate-400 font-medium py-1" data-i18n="popular_dest">Popular Destinations:</span>
+          <button onclick="setRegionPill('ALL')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition">All</button>
+          <button onclick="setRegionPill('Vancouver')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition">Vancouver</button>
+          <button onclick="setRegionPill('Banff')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition">Banff</button>
+          <button onclick="setRegionPill('Niagara Falls')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition">Niagara Falls</button>
+          <button onclick="setRegionPill('Jasper')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition">Jasper</button>
+          <button onclick="setRegionPill('Victoria')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition">Victoria</button>
+        </div>
+      </div>
+
+      <!-- ACTIVITIES GRID CONTAINER -->
+      <div id="activities-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <!-- EMPTY SEARCH RESULT STATE -->
+      <div id="no-results" class="hidden text-center py-12 bg-white rounded-2xl border border-slate-200 p-6">
+        <i data-lucide="search-x" class="w-12 h-12 text-slate-300 mx-auto mb-3"></i>
+        <h3 class="text-lg font-bold text-slate-700" data-i18n="no_act_found">No activities found</h3>
+        <p class="text-slate-500 text-sm mt-1" data-i18n="no_act_desc">Try adjusting your search query or filter settings.</p>
+        <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-xl text-xs font-semibold transition" data-i18n="reset_filters">Reset Filters</button>
+      </div>
+    </section>
+
+    <!-- TRAVEL TIPS ACCORDION SECTION -->
+    <section id="tips-section" class="scroll-mt-20 pt-6">
+      <div class="mb-6">
+        <div class="flex items-center gap-2 text-blue-600 font-bold text-xs uppercase tracking-widest">
+          <i data-lucide="compass" class="w-4 h-4"></i>
+          <span data-i18n="tips_header_badge">Traveler Handbook</span>
+        </div>
+        <h2 data-i18n="tips_main_title" id="editable-tips-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+          Essential Travel Information & Tips
+        </h2>
+        <p data-i18n="tips_main_subtitle" class="text-slate-600 text-sm mt-1">
+          Useful guidance on Canadian customs, taxes, tipping, phone calls, and local services to ensure a smooth journey.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="tips-grid"></div>
+    </section>
+
+  </main>
+
+  <!-- ADD / EDIT ACTIVITY MODAL -->
+  <div id="activity-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 relative">
+      <button onclick="closeModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      
+      <h3 class="text-xl font-bold text-slate-900 mb-4" id="modal-title">Add New Activity</h3>
+      
+      <form id="activity-form" onsubmit="handleFormSubmit(event)" class="space-y-4 text-sm">
+        <input type="hidden" id="form-act-id">
+        <div>
+          <label class="block text-slate-700 font-medium mb-1">Destination City / Region</label>
+          <input type="text" id="form-destination" required placeholder="e.g. Banff" class="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-blue-500">
+        </div>
+
+        <div>
+          <label class="block text-slate-700 font-medium mb-1">Activity Title (English)</label>
+          <input type="text" id="form-title" required placeholder="e.g. Gondola Ride" class="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-blue-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-700 font-medium mb-1">Duration</label>
+            <input type="text" id="form-duration" placeholder="e.g. 2 hours" class="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="block text-slate-700 font-medium mb-1">Province</label>
+            <select id="form-province" class="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-blue-500">
+              <option value="British Columbia">British Columbia</option>
+              <option value="Alberta">Alberta</option>
+              <option value="Ontario">Ontario</option>
+              <option value="Quebec">Quebec</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-700 font-medium mb-1">Description (English)</label>
+          <textarea id="form-description" rows="3" placeholder="Enter activity details..." class="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-slate-700 font-medium mb-1">Adult Price</label>
+            <input type="text" id="form-price-adult" placeholder="$90" class="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="block text-slate-700 font-medium mb-1">Youth Price</label>
+            <input type="text" id="form-price-youth" placeholder="$60" class="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="block text-slate-700 font-medium mb-1">Child Price</label>
+            <input type="text" id="form-price-child" placeholder="$40" class="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-blue-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-700 font-medium mb-1">Notes / Operating Restrictions (English)</label>
+          <input type="text" id="form-notes" placeholder="e.g. Does not operate weekends" class="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-blue-500">
+        </div>
+
+        <div>
+          <label class="block text-slate-700 font-medium mb-1">Image Keyword</label>
+          <input type="text" id="form-image" placeholder="e.g. banff, helicopter, boat" class="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-blue-500">
+        </div>
+
+        <div class="flex justify-end gap-2 pt-4 border-t">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-medium">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-medium">Save Activity</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-900 text-slate-400 text-xs py-10 border-t border-slate-800 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
+      <div class="flex items-center gap-3">
+        <img src="Jonview_allwhite.png" alt="Jonview" class="h-7 w-auto object-contain">
+        <div>
+          <p><br></p>
+          <p>© 2026 Jonview. All Rights Reserved.</p>
+        </div>
+      </div>
+      <div class="text-center md:text-right text-slate-400">
+        <p>Toll Free Support: 1-888-566-8439 | WhatsApp: +1 (437) 293-5020</p>
+        <p class="mt-1">All rates include applicable taxes. Subject to availability and schedule changes.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPT & DATA -->
+  <script>
+    const uiTranslations = {
+      en: {
+        hero_title: "WELCOME TO CANADA!",
+        hero_subtitle: "On behalf of our foreign travel partner with whom you have booked your trip and Jonview, we would like to extend a hearty Canadian welcome to you!",
+        support_title: "Customer Service & Assistance",
+        badge_247: "24/7 Available",
+        whatsapp_hours: "Oct 1–Apr 30: 08:00–20:00 EST • May 1–Sep 30: 08:00–21:30 EST",
+        nav_activities: "Browse Activities",
+        nav_tips: "Essential Travel Tips",
+        opt_act_header: "Enhance Your Experience",
+        activities_title: "Optional Activities 2026",
+        activities_subtitle: "All prices are per person and include applicable taxes. A minimum number of participants is required for most activities.",
+        add_act_btn: "Add Activity",
+        filter_all_dest: "All Destinations",
+        filter_all_prov: "All Provinces",
+        popular_dest: "Popular Destinations:",
+        no_act_found: "No activities found",
+        no_act_desc: "Try adjusting your search query or filter settings.",
+        reset_filters: "Reset Filters",
+        tips_header_badge: "Traveler Handbook",
+        tips_main_title: "Essential Travel Information & Tips",
+        tips_main_subtitle: "Useful guidance on taxes, tipping, currency, electricity, phone calls, and local customs in Canada.",
+        adult: "Adult",
+        youth: "Youth",
+        child: "Child",
+        duration: "Duration",
+        save_btn: "Save Changes",
+        prov_bc: "British Columbia",
+        prov_ab: "Alberta",
+        prov_on: "Ontario",
+        prov_qc: "Quebec"
+      },
+      fr: {
+        hero_title: "BIENVENUE AU CANADA !",
+        hero_subtitle: "Au nom de notre partenaire de voyage étranger auprès duquel vous avez réservé et de Jonview, nous vous souhaitons la bienvenue au Canada !",
+        support_title: "Service Client & Assistance",
+        badge_247: "Disponible 24/7",
+        whatsapp_hours: "1 oct - 30 avr : 08h00–20h00 HNE • 1 mai - 30 sept : 08h00–21h30 HNE",
+        nav_activities: "Activités Optionnelles",
+        nav_tips: "Conseils de Voyage",
+        opt_act_header: "Enrichissez Votre Séjour",
+        activities_title: "Activités Optionnelles 2026",
+        activities_subtitle: "Tous les prix sont par personne et incluent les taxes. Un nombre minimum de participants est requis pour la plupart des activités.",
+        add_act_btn: "Ajouter une Activité",
+        filter_all_dest: "Toutes les Destinations",
+        filter_all_prov: "Toutes les Provinces",
+        popular_dest: "Destinations Populaires :",
+        no_act_found: "Aucune activité trouvée",
+        no_act_desc: "Essayez de modifier vos critères de recherche ou de filtre.",
+        reset_filters: "Réinitialiser les filtres",
+        tips_header_badge: "Guide du Voyageur",
+        tips_main_title: "Informations Utiles et Conseils",
+        tips_main_subtitle: "Conseils pratiques sur les taxes, pourboires, devises, électricité, appels et coutumes au Canada.",
+        adult: "Adulte",
+        youth: "Ados",
+        child: "Enfant",
+        duration: "Durée",
+        save_btn: "Enregistrer",
+        prov_bc: "Colombie-Britannique",
+        prov_ab: "Alberta",
+        prov_on: "Ontario",
+        prov_qc: "Québec"
+      },
+      de: {
+        hero_title: "WILLKOMMEN IN KANADA!",
+        hero_subtitle: "Im Namen unseres Reisepartners und von Jonview heißen wir Sie in Kanada herzlich willkommen!",
+        support_title: "Kundenservice & Betreuung",
+        badge_247: "24/7 Erreichbar",
+        whatsapp_hours: "1. Okt–30. Apr: 08:00–20:00 EST • 1. Mai–30. Sep: 08:00–21:30 EST",
+        nav_activities: "Optionale Aktivitäten",
+        nav_tips: "Reisetipps",
+        opt_act_header: "Bereichern Sie Ihre Reise",
+        activities_title: "Optionale Aktivitäten 2026",
+        activities_subtitle: "Alle Preise gelten pro Person inklusive Steuern. Für die meisten Aktivitäten ist eine Mindestteilnehmerzahl erforderlich.",
+        add_act_btn: "Aktivität Hinzufügen",
+        filter_all_dest: "Alle Reiseziele",
+        filter_all_prov: "Alle Provinzen",
+        popular_dest: "Beliebte Reiseziele:",
+        no_act_found: "Keine Aktivitäten gefunden",
+        no_act_desc: "Versuchen Sie, Ihre Suchbegriffe oder Filter anzupassen.",
+        reset_filters: "Filter Zurücksetzen",
+        tips_header_badge: "Reise-Handbuch",
+        tips_main_title: "Wichtige Reiseinformationen & Tipps",
+        tips_main_subtitle: "Nützliche Hinweise zu Steuern, Trinkgeld, Währung, Strom, Telefonaten und Bräuchen in Kanada.",
+        adult: "Erwachsener",
+        youth: "Jugendlicher",
+        child: "Kind",
+        duration: "Dauer",
+        save_btn: "Speichern",
+        prov_bc: "Britisches Kolumbien",
+        prov_ab: "Alberta",
+        prov_on: "Ontario",
+        prov_qc: "Quebec"
+      },
+      nl: {
+        hero_title: "WELKOM IN CANADA!",
+        hero_subtitle: "Namens onze buitenlandse reispartner waarbij u uw reis heeft geboekt en Jonview, heten wij u van harte welkom in Canada!",
+        support_title: "Klantenservice & Ondersteuning",
+        badge_247: "24/7 Beschikbaar",
+        whatsapp_hours: "1 okt–30 apr: 08:00–20:00 EST • 1 mei–30 sep: 08:00–21:30 EST",
+        nav_activities: "Bekijk Activiteiten",
+        nav_tips: "Essentiële Reistips",
+        opt_act_header: "Verrijk Uw Reis",
+        activities_title: "Optionele Activiteiten 2026",
+        activities_subtitle: "Alle prijzen zijn per persoon inclusief belastingen. Voor de meeste activiteiten geldt een minimaal aantal deelnemers.",
+        add_act_btn: "Activiteit Toevoegen",
+        filter_all_dest: "Alle Bestemmingen",
+        filter_all_prov: "Alle Provincies",
+        popular_dest: "Populaire Bestemmingen:",
+        no_act_found: "Geen activiteiten gevonden",
+        no_act_desc: "Probeer uw zoekopdracht of filterinstellingen aan te passen.",
+        reset_filters: "Filters Herstellen",
+        tips_header_badge: "Handboek voor Reizigers",
+        tips_main_title: "Essentiële Reisinformatie & Tips",
+        tips_main_subtitle: "Handige informatie over belastingen, fooien, valuta, elektriciteit, bellen en gewoonten in Canada.",
+        adult: "Volwassene",
+        youth: "Jongere",
+        child: "Kind",
+        duration: "Duur",
+        save_btn: "Opslaan",
+        prov_bc: "Brits-Columbia",
+        prov_ab: "Alberta",
+        prov_on: "Ontario",
+        prov_qc: "Quebec"
+      },
+      it: {
+        hero_title: "BENVENUTI IN CANADA!",
+        hero_subtitle: "A nome del nostro partner di viaggio estero e di Jonview, vi diamo un caloroso benvenuto in Canada!",
+        support_title: "Servizio Clienti & Assistenza",
+        badge_247: "Disponibile 24/7",
+        whatsapp_hours: "1 ott–30 apr: 08:00–20:00 EST • 1 mag–30 set: 08:00–21:30 EST",
+        nav_activities: "Attività Opzionali",
+        nav_tips: "Consigli di Viaggio",
+        opt_act_header: "Arricchisci la tua Esperienza",
+        activities_title: "Attività Opzionali 2026",
+        activities_subtitle: "Tutti i prezzi si intendono per persona e includono le tasse. Per la maggior parte delle attività è richiesto un numero minimo di partecipanti.",
+        add_act_btn: "Aggiungi Attività",
+        filter_all_dest: "Tutte le Destinazioni",
+        filter_all_prov: "Tutte le Province",
+        popular_dest: "Destinazioni Popolari:",
+        no_act_found: "Nessuna attività trovata",
+        no_act_desc: "Prova a modificare i criteri di ricerca o i filtri.",
+        reset_filters: "Ripristina Filtri",
+        tips_header_badge: "Guida del Viaggiatore",
+        tips_main_title: "Informazioni e Consigli di Viaggio",
+        tips_main_subtitle: "Guida pratica su tasse, mance, valuta, elettricità, telefonate e usanze locali in Canada.",
+        adult: "Adulto",
+        youth: "Ragazzo",
+        child: "Bambino",
+        duration: "Durata",
+        save_btn: "Salva",
+        prov_bc: "Columbia Britannica",
+        prov_ab: "Alberta",
+        prov_on: "Ontario",
+        prov_qc: "Quebec"
+      },
+      es: {
+        hero_title: "¡BIENVENIDOS A CANADÁ!",
+        hero_subtitle: "En nombre de nuestro socio de viajes en el extranjero y de Jonview, ¡le damos la más cordial bienvenida a Canadá!",
+        support_title: "Atención al Cliente y Asistencia",
+        badge_247: "Disponible 24/7",
+        whatsapp_hours: "1 oct–30 abr: 08:00–20:00 EST • 1 may–30 sep: 08:00–21:30 EST",
+        nav_activities: "Actividades Opcionales",
+        nav_tips: "Consejos de Viaje",
+        opt_act_header: "Enriquezca su Experiencia",
+        activities_title: "Actividades Opcionales 2026",
+        activities_subtitle: "Todos los precios son por persona e incluyen impuestos. Se requiere un número mínimo de participantes para la mayoría de las actividades.",
+        add_act_btn: "Añadir Actividad",
+        filter_all_dest: "Todas las Destinos",
+        filter_all_prov: "Todas las Provincias",
+        popular_dest: "Destinos Populares:",
+        no_act_found: "No se encontraron actividades",
+        no_act_desc: "Intente ajustar sus términos de búsqueda o filtros.",
+        reset_filters: "Restablecer Filtros",
+        tips_header_badge: "Manual del Viajero",
+        tips_main_title: "Información y Consejos de Viaje",
+        tips_main_subtitle: "Guía útil sobre impuestos, propinas, moneda, electricidad, llamadas y costumbres en Canadá.",
+        adult: "Adulto",
+        youth: "Joven",
+        child: "Niño",
+        duration: "Duración",
+        save_btn: "Guardar",
+        prov_bc: "Columbia Británica",
+        prov_ab: "Alberta",
+        prov_on: "Ontario",
+        prov_qc: "Quebec"
+      },
+      pt: {
+        hero_title: "BEM-VINDOS AO CANADÁ!",
+        hero_subtitle: "Em nome de nosso parceiro de viagem internacional e da Jonview, desejamos-lhe as boas-vindas ao Canadá!",
+        support_title: "Atendimento ao Cliente e Assistência",
+        badge_247: "Disponível 24/7",
+        whatsapp_hours: "1 out–30 abr: 08:00–20:00 EST • 1 mai–30 set: 08:00–21:30 EST",
+        nav_activities: "Atividades Opcionais",
+        nav_tips: "Dicas de Viagem",
+        opt_act_header: "Enriqueça sua Experiência",
+        activities_title: "Atividades Opcionais 2026",
+        activities_subtitle: "Todos os preços são por pessoa e incluem impostos. É necessário um número mínimo de participantes para a maioria das atividades.",
+        add_act_btn: "Adicionar Atividade",
+        filter_all_dest: "Todos os Destinos",
+        filter_all_prov: "Todas as Províncias",
+        popular_dest: "Destinos Populares:",
+        no_act_found: "Nenhuma atividade encontrada",
+        no_act_desc: "Tente ajustar seus termos de pesquisa ou filtros.",
+        reset_filters: "Redefinir Filtros",
+        tips_header_badge: "Guia do Viajante",
+        tips_main_title: "Informações e Dicas de Viagem",
+        tips_main_subtitle: "Orientações úteis sobre impostos, gorjetas, moeda, eletricidade, chamadas e costumes no Canadá.",
+        adult: "Adulto",
+        youth: "Jovem",
+        child: "Criança",
+        duration: "Duração",
+        save_btn: "Salvar",
+        prov_bc: "Colúmbia Britânica",
+        prov_ab: "Alberta",
+        prov_on: "Ontário",
+        prov_qc: "Quebec"
+      }
+    };
+
+    const initialTips = [
+      {
+        id: "taxes",
+        icon: "receipt",
+        title: { en: "Taxes (GST/PST/HST)", fr: "Taxes (TPS/TVP/TVH)", de: "Steuern (GST/PST/HST)", nl: "Belastingen (GST/PST/HST)", it: "Tasse (GST/PST/HST)", es: "Impuestos (GST/PST/HST)", pt: "Impostos (GST/PST/HST)" },
+        desc: { en: "Taxes are rarely included in posted prices. Federal GST is 5%. Provincial taxes (PST) vary from 5% to 10%. Harmonized Sales Tax (HST) ranges from 12% to 15% depending on province.", fr: "Les taxes sont rarement incluses dans les prix affichés. La TPS fédérale est de 5%. Les taxes provinciales varient de 5% à 10%. La TVH varie de 12% à 15% selon la province.", de: "Steuern sind selten im ausgezeichneten Preis enthalten. Die Bundessteuer (GST) beträgt 5%. Provinzialsteuern variieren zwischen 5% und 10%. Die HST liegt je nach Provinz zwischen 12% und 15%.", nl: "Belastingen zijn zelden inbegrepen in vermelde prijzen. Federale GST is 5%. Provinciale belastingen (PST) variëren van 5% tot 10%. Geharmoniseerde omzetbelasting (HST) varieert van 12% tot 15%.", it: "Le tasse sono raramente incluse nel prezzo mostrato. La GST federale è del 5%. Le tasse provinciali variano dal 5% al 10%. L'HST varia dal 12% al 15%.", es: "Los impuestos raras veces están incluidos en el precio publicado. El impuesto federal (GST) es del 5%. Los impuestos provinciales varían del 5% al 10%. El HST varía del 12% al 15%.", pt: "Os impostos raramente estão incluídos no preço afixado. O imposto federal (GST) é de 5%. Os impostos provinciais variam de 5% a 10%. O HST varia de 12% a 15%." }
+      },
+      {
+        id: "tipping",
+        icon: "heart-handshake",
+        title: { en: "Tipping Custom", fr: "Pourboires", de: "Trinkgeld-Gewohnheiten", nl: "Fooien Gewoonte", it: "Mance", es: "Propinas", pt: "Gorjetas" },
+        desc: { en: "Customary gratuity in restaurants, bars, taxis is ~15% before tax. Tour Director: $5-$6/day/person. Driver: $5-$6/day/person. Local guides: $3-$4/person. Driver-guide: $9-$11/day/person.", fr: "Dans les restaurants, bars et taxis, un pourboire d'environ 15% (avant taxes) est d'usage. Directeur de tour : 5$-6$/jour/pers. Chauffeur : 5$-6$/jour/pers. Guides locaux : 3$-4$/pers.", de: "In Restaurants, Bars und Taxis sind ca. 15% (vor Steuern) üblich. Reiseleiter: $5-$6/Tag/Person. Busfahrer: $5-$6/Tag/Person. Lokale Stadtführer: $3-$4/Person.", nl: "Gebruikelijke fooi in restaurants, bars en taxi's is ~15% vóór belasting. Reisleider: $5-$6/dag/persoon. Chauffeur: $5-$6/dag/persoon. Lokale gidsen: $3-$4/persoon.", it: "In ristoranti, bar e taxi è consuetudine lasciare il 15% circa prima delle tasse. Direttore di tour: $5-$6/giorno/persona. Autista: $5-$6/giorno/persona. Guide locali: $3-$4/persona.", es: "En restaurantes, bares y taxis la propina habitual es del ~15% antes de impuestos. Director de tour: $5-$6/día/persona. Conductor: $5-$6/día/persona. Guías locales: $3-$4/persona.", pt: "Em restaurantes, bares e táxis, a gorjeta habitual é de ~15% antes dos impostos. Diretor de excursão: $5-$6/dia/pessoa. Motorista: $5-$6/dia/pessoa. Guias locais: $3-$4/pessoa." }
+      },
+      {
+        id: "electricity",
+        icon: "zap",
+        title: { en: "Electricity & Outlets", fr: "Électricité et Prises", de: "Elektrizität & Steckdosen", nl: "Elektriciteit & Stopcontacten", it: "Elettricità e Prese", es: "Electricidad y Enchufes", pt: "Eletricidade e Tomadas" },
+        desc: { en: "North America operates on 110 volts. European devices require a plug adapter. Adapters can be bought at hotel shops, hardware stores, Canadian Tire, or electronics stores.", fr: "110 volts en Amérique du Nord. Les appareils européens nécessitent un adaptateur. Disponibles dans les boutiques d'hôtels, Canadian Tire ou magasins d'électronique.", de: "In Nordamerika gilt 110 Volt. Europäische Geräte benötigen einen Steckadapter. Diese sind in Hotelshops, Kaufhäusern oder Elektronikgeschäften erhältlich.", nl: "Noord-Amerika werkt op 110 volt. Europese apparaten hebben een reisstekker nodig. Adapters zijn verkrijgbaar in hotelwinkels, bouwmarkten of elektronicazaken.", it: "In Nord America la tensione è 110 volt. Gli apparecchi europei richiedono un adattatore, acquistabile nei negozi dell'hotel, Canadian Tire o negozi di elettronica.", es: "En Norteamérica se utiliza 110 voltios. Los dispositivos europeos requieren adaptador. Se pueden comprar en tiendas de hotel, ferreterías o tiendas de electrónica.", pt: "Na América do Norte a voltagem é de 110V. Aparelhos europeus necessitam de adaptador, disponível em lojas de hotéis ou de eletrônicos." }
+      },
+      {
+        id: "water",
+        icon: "droplet",
+        title: { en: "Drinking Water", fr: "Eau Potable", de: "Trinkwasser", nl: "Drinkwater", it: "Acqua Potabile", es: "Agua Potable", pt: "Água Potável" },
+        desc: { en: "Drinking tap water is completely safe across Canada unless explicitly indicated otherwise. Bottled spring water is available in grocery and convenience stores.", fr: "L'eau du robinet est parfaitement potable partout au Canada, sauf indication contraire. L'eau en bouteille est disponible en supermarché et dépanneurs.", de: "Leitungswasser ist in ganz Kanada bedenkenlos trinkbar. Frequenzierte Quellwasserflaschen gibt es in allen Supermärkten und Convenience Stores.", nl: "Kraanwater is in heel Canada veilig om te drinken, tenzij expliciet anders aangegeven. Bronwater in flessen is verkrijgbaar in supermarkten.", it: "L'acqua del rubinetto è potabile in tutto il Canada, salvo diversa indicazione. L'acqua in bottiglia è reperibile nei supermercati.", es: "El agua del grifo es totalmente segura para beber en todo Canadá. El agua embotellada está disponible en supermercados y tiendas.", pt: "A água da torneira é potável em todo o Canadá, salvo indicação em contrário. Água engarrafada está disponível em supermercados." }
+      },
+      {
+        id: "tobacco",
+        icon: "ban",
+        title: { en: "Smoking & Vaping Laws", fr: "Tabac et Vapotage", de: "Rauchen & Vapen", nl: "Roken & Vapen Wetgeving", it: "Fumo e Vaping", es: "Tabaco y Vapeo", pt: "Fumo e Vaping" },
+        desc: { en: "Smoking/vaping is strictly prohibited in public places and within 9 metres of entrances. Smoking in hotel rooms, patios, or common areas incurs fines from $250 to $750.", fr: "Interdiction stricte de fumer/vapoter dans les lieux publics et à moins de 9 m des entrées. Amendes de 250$ à 750$ en cas d'infraction dans les hôtels ou terrasses.", de: "Rauchen/Vapen ist in allen öffentlichen Bereichen sowie im Umkreis von 9m um Eingänge verboten. Strafen bei Verstoß in Hotelzimmern oder Terrassen: $250 bis $750.", nl: "Roken/vapen is streng verboden in openbare ruimtes en binnen 9 meter van ingangen. Roken op hotelkamers, terrassen of gemeenschappelijke ruimtes leidt tot boetes van $250 tot $750.", it: "È severamente vietato fumare/svapare nei luoghi pubblici e entro 9 metri dagli ingressi. Multe da $250 a $750 per infrazioni in hotel o terrazze.", es: "Prohibido fumar/vapear en lugares públicos y a menos de 9 metros de las entradas. Fumar en habitaciones de hotel o terrazas conlleva multas de $250 a $750.", pt: "É estritamente proibido fumar/vapar em locais públicos e a menos de 9m das entradas. Multas de $250 a $750 em quartos de hotel ou varandas." }
+      },
+      {
+        id: "alcohol",
+        icon: "wine",
+        title: { en: "Spirits & Wine Laws", fr: "Alcool et Vin", de: "Alkohol & Wein", nl: "Alcohol & Wijn Wetgeving", it: "Alcolici e Vino", es: "Alcohol y Vino", pt: "Álcool e Vinho" },
+        desc: { en: "Legal drinking age is 18 or 19 depending on province. Alcohol is sold in government stores (LCBO/SAQ), or private cold beer/wine stores. Quebec sells wine/beer in grocery stores.", fr: "L'âge légal est de 18 ou 19 ans selon la province. Vendu dans les magasins d'État (SAQ/LCBO) ou magasins spécialisés. Au Québec, disponible aussi en épicerie.", de: "Das Mindestalter beträgt 18 oder 19 Jahre (je nach Provinz). Alkohol wird in staatlichen Läden (LCBO/SAQ) oder lizenzierten Geschäften verkauft.", nl: "Minimale leeftijd voor alcohol is 18 of 19 jaar afhankelijk van de provincie. Alcohol wordt verkocht in staatswinkels (LCBO/SAQ) of gespecialiseerde winkels. In Quebec ook in supermarkten.", it: "L'età legale per bere è 18 o 19 anni. Gli alcolici si acquistano nei negozi di stato (LCBO/SAQ). In Quebec vino e birra si trovano anche nei supermercati.", es: "La edad legal es 18 o 19 años según la provincia. Se vende en tiendas oficiales (LCBO/SAQ) o tiendas autorizadas. En Quebec también en supermercados.", pt: "A idade legal é 18 ou 19 anos conforme a província. Bebidas são vendidas em lojas estatais (LCBO/SAQ) ou autorizadas. No Quebec, também em mercados." }
+      },
+      {
+        id: "phone",
+        icon: "phone-call",
+        title: { en: "Phone Calls", fr: "Appels Téléphoniques", de: "Telefonate", nl: "Telefoneren", it: "Chiamate Telefoniche", es: "Llamadas Telefónicas", pt: "Chamadas Telefónicas" },
+        desc: { en: "Australia: 011-61 (*) + local no. UK: 011-44 (*) + local no. Canada/USA: 1 + local no. From hotel room: Press 8 or 9, wait for tone, then 011 + country + city code + local no. Fees apply. (*) Dial city code without zero.", fr: "Australie: 011-61 (*). R-U: 011-44 (*). Canada/USA: 1. De l'hôtel: composez le 8 ou 9, puis 011 + pays + indicatif + numéro. (*) Indiquer l'indicatif sans le zéro.", de: "Australien: 011-61 (*). UK: 011-44 (*). Kanada/USA: 1. Vom Hotelzimmer: 8 oder 9 wählen, dann 011 + Land + Ort + Nummer. (*) Ortsvorwahl ohne Null wählen.", nl: "Australië: 011-61 (*). VK: 011-44 (*). Canada/USA: 1. Vanuit hotelkamer: Druk 8 of 9, wacht op toon, dan 011 + land + netnummer + lokaal nr. (*) Kies netnummer zonder nul.", it: "Australia: 011-61 (*). Regno Unito: 011-44 (*). Canada/USA: 1. Dalla camera d'albergo: Premere 8 o 9, attendere il segnale, poi 011 + paese + prefisso + numero. (*) Prefisso senza zero.", es: "Australia: 011-61 (*). Reino Unido: 011-44 (*). Canadá/EE.UU.: 1. Desde la habitación: Marque 8 o 9, luego 011 + país + código de ciudad + número. (*) Código sin el cero.", pt: "Austrália: 011-61 (*). Reino Unido: 011-44 (*). Canadá/EUA: 1. Do quarto de hotel: Disque 8 ou 9, depois 011 + país + código + número. (*) Código de cidade sem o zero." }
+      },
+      {
+        id: "banks",
+        icon: "landmark",
+        title: { en: "Banks & Currency Exchange", fr: "Banques et Change", de: "Banken & Geldwechsel", nl: "Banken & Geldwisseling", it: "Banche e Cambio Valuta", es: "Bancos y Cambio de Moneda", pt: "Bancos e Câmbio" },
+        desc: { en: "In most Canadian cities, banks are open 10:00 to 15:00, Mon-Fri. ATMs are available 24/7 (Cirrus, Plus, Interac networks). Currency Exchange Bureaus are found in major centres and open daily.", fr: "Ouvertes de 10h00 à 15h00 du lundi au vendredi. Guichets automatiques disponibles 24/7 (Cirrus, Plus, Interac). Bureaux de change ouverts tous les jours dans les grands centres.", de: "Banken sind Mo-Fr von 10:00 bis 15:00 Uhr geöffnet. Geldautomaten (ATMs) rund um die Uhr verfügbar. Wechselstuben in Großstädten täglich geöffnet.", nl: "Banken zijn geopend van 10:00 tot 15:00 uur, ma-vr. Geldautomaten (ATMs) zijn 24/7 beschikbaar (Cirrus, Plus, Interac). Wisselkantoren dagelijks geopend in grote steden.", it: "Le banche sono aperte dal lunedì al venerdì dalle 10:00 alle 15:00. Bancomat disponibili 24 ore su 24 (reti Cirrus, Plus, Interac). Uffici di cambio aperti tutti i giorni.", es: "Bancos abiertos de 10:00 a 15:00, de lunes a viernes. Cajeros automáticos disponibles 24/7. Casas de cambio abiertas diariamente en centros urbanos.", pt: "Bancos abertos das 10:00 às 15:00, segunda a sexta. Caixas eletrônicos (ATMs) disponíveis 24h. Casas de câmbio abertas diariamente nas principais cidades." }
+      },
+      {
+        id: "commercial",
+        icon: "shopping-bag",
+        title: { en: "Commercial Services & Store Hours", fr: "Commerces et Horaires", de: "Geschäfte & Öffnungszeiten", nl: "Winkels & Openingstijden", it: "Negozi e Orari Commerciali", es: "Comercio y Horarios de Tiendas", pt: "Comércio e Horários" },
+        desc: { en: "Most stores open 9:00 to 18:00 on weekdays. Malls open until 21:00. Weekend hours vary by province, and some smaller stores may be closed on Sundays.", fr: "Magasins ouverts de 9h00 à 18h00 en semaine. Centres commerciaux ouverts jusqu'à 21h00. Les horaires du week-end varient selon la province.", de: "Geschäfte unter der Woche meist 9:00 bis 18:00 Uhr geöffnet. Einkaufszentren bis 21:00 Uhr. Am Wochenende abweichende Zeiten.", nl: "Winkels open van 9:00 tot 18:00 uur op werkdagen. Winkelcentra tot 21:00 uur. Weekenduren variëren per provincie; sommige winkels dicht op zondag.", it: "Negozi aperti dalle 9:00 alle 18:00 nei giorni feriali. Centri commerciali fino alle 21:00. Gli orari nel fine settimana variano da provincia a provincia.", es: "Tiendas abiertas de 9:00 a 18:00 entre semana. Centros comerciales hasta las 21:00. En fines de semana los horarios varían según la provincia.", pt: "Lojas abertas das 9:00 às 18:00 nos dias úteis. Shopping centers abertos até às 21:00. Horários de fim de semana variam por província." }
+      },
+      {
+        id: "hotel-expenses",
+        icon: "credit-card",
+        title: { en: "Personal Expenses at Hotels", fr: "Dépenses Personnelles à l'Hôtel", de: "Persönliche Hotelausgaben", nl: "Persoonlijke Uitgaven in Hotels", it: "Spese Personali in Hotel", es: "Gastos Personales en Hoteles", pt: "Despesas Pessoais em Hotéis" },
+        desc: { en: "Please settle any personal incidental expenses incurred at the hotel (room service, phone calls, mini-bar) early in the morning to ensure on-time group departures.", fr: "Veuillez régler vos dépenses personnelles à l'hôtel tôt le matin afin de garantir le départ à l'heure du groupe.", de: "Bitte begleichen Sie persönliche Ausgaben im Hotel früh am Morgen, um die pünktliche Abreise der Gruppe zu gewährleisten.", nl: "Gelieve persoonlijke uitgaven in het hotel vroeg in de ochtend te voldoen om een tijdig vertrek van de groep te garanderen.", it: "Si prega di saldare le spese personali in hotel la mattina presto per garantire la partenza puntuale del gruppo.", es: "Por favor liquide sus gastos personales en el hotel temprano por la mañana para garantizar la salida a tiempo del grupo.", pt: "Por favor liquide suas despesas pessoais no hotel cedo pela manhã para garantir a partida pontual do grupo." }
+      }
+    ];
+
+    const initialActivities = [
+      // ==========================================
+      // 1. BRITISH COLUMBIA (WEST)
+      // ==========================================
+      {
+        id: "act-vanc-1",
+        destination: "Vancouver",
+        province: "British Columbia",
+        title: { en: "Victoria Excursion (Full Day)", fr: "Excursion à Victoria (Journée complète)", de: "Tagesausflug nach Victoria (Ganztags)", nl: "Dagexcursie naar Victoria (Hele dag)", it: "Escursione a Victoria (Intera giornata)", es: "Excursión a Victoria (Día completo)", pt: "Excursão a Victoria (Dia inteiro)" },
+        image: "island-cruise",
+        description: { en: "A cruise across the Strait of Georgia to Vancouver Island for a narrated tour of Victoria featuring admission to Butchart Gardens. Return ferry to mainland included.", fr: "Traversée du détroit de Géorgie vers l'île de Vancouver pour une visite guidée de Victoria incluant les jardins Butchart. Traversier retour inclus.", de: "Fährüberfahrt über die Strait of Georgia nach Vancouver Island mit geführter Tour durch Victoria und Eintritt zu den Butchart Gardens.", nl: "Boottocht over de Strait of Georgia naar Vancouver Island voor een tour door Victoria inclusief toegang tot Butchart Gardens. Retourferry inbegrepen.", it: "Crociera attraverso lo Stretto di Georgia verso l'Isola di Vancouver per un tour guidato di Victoria con ingresso ai Butchart Gardens.", es: "Crucero cruzando el estrecho de Georgia hacia la Isla de Vancouver con visita guiada a Victoria y entrada a los Jardines Butchart.", pt: "Cruzeiro pelo Estreito de Geórgia até a Ilha de Vancouver para um passeio guiado por Victoria com entrada nos Jardins Butchart." },
+        pricing: { adult: "$250", youth: "N/A", child: "$125", childAge: "5-11" },
+        notes: {
+          en: "Rates: 19+ pax: $250 / Child $125 • 14-18 pax: Adult $300 / Child $150",
+          fr: "Tarifs : 19+ pax : 250 $ / Enfant 125 $ • 14-18 pax : Adulte 300 $ / Enfant 150 $",
+          de: "Preise: 19+ Personen: $250 / Kind $125 • 14-18 Personen: Erw. $300 / Kind $150",
+          nl: "Tarieven: 19+ pers: $250 / Kind $125 • 14-18 pers: Volw. $300 / Kind $150",
+          it: "Tariffe: 19+ pax: $250 / Bambino $125 • 14-18 pax: Adulto $300 / Bambino $150",
+          es: "Tarifas: 19+ pax: $250 / Niño $125 • 14-18 pax: Adulto $300 / Niño $150",
+          pt: "Tarifas: 19+ pax: $250 / Criança $125 • 14-18 pax: Adulto $300 / Criança $150"
+        }
+      },
+      {
+        id: "act-vanc-2",
+        destination: "Vancouver",
+        province: "British Columbia",
+        title: { en: "Flyover Canada Admission", fr: "Entrée Flyover Canada", de: "Eintritt Flyover Canada", nl: "Toegang Flyover Canada", it: "Ingresso Flyover Canada", es: "Entrada Flyover Canada", pt: "Entrada Flyover Canada" },
+        image: "flight",
+        description: { en: "A 10-minute flight simulation in chairlift-style seats, elevated before a large spherical screen with visual and physical effects depicting scenic flights over Canada.", fr: "Une simulation de vol de 10 minutes suspendu devant un écran sphérique géant avec effets physiques et visuels survolant le Canada.", de: "Ein 10-minütiger Flugsimulator in Sesselbahn-Sitzen vor einer riesigen Kugelwand mit Wind- und Duft-Effekten über Kanada.", nl: "Een 10 minuten durende vluchtsimulatie in hangende stoelen voor een gigantisch bolvormig scherm met visuele effecten over Canada.", it: "Una simulazione di volo di 10 minuti su sedili sospesi davanti a un grande schermo sferico con effetti speciali sul Canada.", es: "Simulación de vuelo de 10 minutos suspendidos frente a una gran pantalla esférica con efectos especiales sobre Canadá.", pt: "Simulação de voo de 10 minutos em assentos suspensos diante de uma tela esférica gigante com efeitos especiais sobre o Canadá." },
+        pricing: { adult: "$35", youth: "N/A", child: "$25", childAge: "3-15" },
+        notes: {
+          en: "Located at Canada Place downtown",
+          fr: "Situé à Canada Place en centre-ville",
+          de: "Befindet sich am Canada Place in der Innenstadt",
+          nl: "Gevestigd bij Canada Place in het centrum",
+          it: "Situato a Canada Place in centro città",
+          es: "Ubicado en Canada Place en el centro",
+          pt: "Localizado em Canada Place no centro"
+        }
+      },
+      {
+        id: "act-vic-2",
+        destination: "Victoria",
+        province: "British Columbia",
+        title: { en: "Floatplane Tour (30 minutes)", fr: "Survol en Hydravion (30 minutes)", de: "Wasserflugzeug-Rundflug (30 Min.)", nl: "Watervliegtuig Vlucht (30 minuten)", it: "Volo in Idrovolante (30 minuti)", es: "Vuelo en Hidroavión (30 minutos)", pt: "Voo de Hidroavião (30 minutos)" },
+        image: "floatplane",
+        description: { en: "A circular flight over downtown Victoria and the Strait of Juan de Fuca in a floatplane – a small aircraft that takes off and lands on water.", fr: "Un vol panoramique au-dessus du centre-ville de Victoria et du détroit de Juan de Fuca à bord d'un hydravion.", de: "Ein Rundflug über die Innenstadt von Victoria und die Strait of Juan de Fuca in einem Wasserflugzeug.", nl: "Een fantastische rondvlucht boven het centrum van Victoria en de Strait of Juan de Fuca in een watervliegtuig.", it: "Un volo panoramico sopra il centro di Victoria e lo Stretto di Juan de Fuca a bordo di un idrovolante.", es: "Vuelo circular sobre el centro de Victoria y el estrecho de Juan de Fuca en un hidroavión que despega en el agua.", pt: "Um voo panorâmico sobre o centro de Victoria e o Estreito de Juan de Fuca a bordo de um hidroavião." },
+        pricing: { adult: "$175", youth: "N/A", child: "$110", childAge: "2-11" },
+        notes: {
+          en: "Departs from Victoria Inner Harbour",
+          fr: "Départ du port intérieur de Victoria",
+          de: "Abfahrt vom Inner Harbour in Victoria",
+          nl: "Vertrekt vanaf de binnenhaven van Victoria",
+          it: "Partenza dall'Inner Harbour di Victoria",
+          es: "Salidas desde el puerto interior de Victoria",
+          pt: "Partidas do Inner Harbour de Victoria"
+        }
+      },
+      {
+        id: "act-1",
+        destination: "Victoria",
+        province: "British Columbia",
+        title: { en: "Whalewatching Cruise (3 hours)", fr: "Croisière d'observation des baleines (3h)", de: "Walfobachtungs-Kreuzfahrt (3 Std.)", nl: "Walvisspotten Cruise (3 uur)", it: "Crociera Avvistamento Balene (3 ore)", es: "Crucero de Avistamiento de Ballenas (3h)", pt: "Cruzeiro de Observação de Baleias (3h)" },
+        image: "whale",
+        description: { en: "A 50 to 80km roundtrip cruise in search of whales and marine wildlife aboard a 13.7 metre ocean cruiser or Zodiac boat. Full length cruiser suits provided on Zodiac.", fr: "Excursion de 50 à 80 km à la recherche des baleines et de la faune marine à bord d'un navire de 13,7 m ou d'un Zodiac. Combinaisons fournies sur Zodiac.", de: "50-80 km Fahrt auf der Suche nach Walen an Bord eines 13,7m Schiffs oder Zodiacs. Ganzkörperanzüge auf dem Zodiac inklusive.", nl: "Een boottocht van 50 tot 80 km op zoek naar walvissen en mariene fauna aan boord van een 13,7 meter schip of Zodiac.", it: "Crociera di 50-80 km alla ricerca di balene e fauna marina a bordo di un'imbarcazione di 13,7m o Zodiac.", es: "Recorrido de 50 a 80 km en busca de ballenas y vida marina a bordo de barco o Zodiac.", pt: "Passeio de 50 a 80 km à procura de baleias e vida marinha a bordo de cruzeiro ou Zodiac." },
+        pricing: { adult: "$175", youth: "$125", youthAge: "13-17", child: "$115", childAge: "6-12" },
+        notes: {
+          en: "Zodiac or Covered Boat options available",
+          fr: "Options Zodiac ou bateau couvert disponibles",
+          de: "Optionen für Zodiac oder überdachtes Boot verfügbar",
+          nl: "Zodiac- of overdekte bootopties beschikbaar",
+          it: "Opzioni Zodiac o barca coperta disponibili",
+          es: "Opciones de Zodiac o barco cubierto disponibles",
+          pt: "Opções de Zodiac ou barco coberto disponíveis"
+        }
+      },
+      {
+        id: "act-9",
+        destination: "Whistler",
+        province: "British Columbia",
+        title: { en: "Floatplane Tour: Spectacular Glacier Tour (30 min)", fr: "Survol en Hydravion : Glaciers Spectaculaires (30 min)", de: "Wasserflugzeug-Rundflug: Spektakuläre Gletscher (30 Min.)", nl: "Watervliegtuig Vlucht: Spectaculaire Gletsjers (30 min)", it: "Volo in Idrovolante: Ghiacciai Spettacolari (30 min)", es: "Vuelo en Hidroavión: Glaciares Espectaculares (30 min)", pt: "Voo de Hidroavião: Glaciares Espectaculares (30 min)" },
+        image: "floatplane",
+        description: { en: "Flightseeing trip above Garibaldi Park Glaciers and lake, Whistler Village and Blackcomb Mountain with live commentary.", fr: "Survol panoramique au-dessus des glaciers et du lac du parc Garibaldi, du village de Whistler et du mont Blackcomb.", de: "Flug über den Garibaldi Park, Gletscher, Seen, Whistler Village und den Blackcomb Mountain mit Kommentar.", nl: "Panoramasvlucht boven Garibaldi Park-gletsjers, meren, Whistler Village en Blackcomb Mountain.", it: "Volo panoramico sopra i ghiacciai del Garibaldi Park, il villaggio di Whistler e la montagna Blackcomb.", es: "Vuelo panoramico sobre los glaciares del Parque Garibaldi, Whistler Village y la montaña Blackcomb.", pt: "Voo panorâmico sobre os glaciares do Parque Garibaldi, a vila de Whistler e a montanha Blackcomb." },
+        pricing: { adult: "$245", youth: "N/A", child: "$150", childAge: "2-11" },
+        notes: {
+          en: "Leaves from Whistler Green Lake",
+          fr: "Départ du lac Green à Whistler",
+          de: "Abflug vom Green Lake in Whistler",
+          nl: "Vertrekt vanaf Green Lake in Whistler",
+          it: "Partenza da Green Lake a Whistler",
+          es: "Salidas desde Green Lake en Whistler",
+          pt: "Partidas do Lago Green em Whistler"
+        }
+      },
+
+      // ==========================================
+      // 2. ALBERTA
+      // ==========================================
+      {
+        id: "act-2",
+        destination: "Banff",
+        province: "Alberta",
+        title: { en: "Helicopter Tour: Three Sisters Peak (25 min)", fr: "Tour en Hélicoptère : Sommet Three Sisters (25 min)", de: "Hubschrauberflug: Three Sisters Peaks (25 Min.)", nl: "Helikoptervlucht: Three Sisters Peak (25 min)", it: "Volo in Elicottero: Three Sisters Peak (25 min)", es: "Vuelo en Helicóptero: Picos Three Sisters (25 min)", pt: "Voo de Helicóptero: Three Sisters Peak (25 min)" },
+        image: "helicopter",
+        description: { en: "Flightseeing tour of the Three Sisters Mountains, Spray Valley, Spray Lakes and Goat Range. (Does not operate weekends and holidays).", fr: "Survol panoramique des montagnes Three Sisters, de la vallée Spray, des lacs Spray et de la chaîne Goat.", de: "Rundflug über die Three Sisters Mountains, das Spray Valley und die Goat Range.", nl: "Rondvlucht over de Three Sisters-bergen, Spray Valley, Spray Lakes en de Goat Range.", it: "Volo panoramico sulle montagne Three Sisters, Spray Valley e Goat Range.", es: "Vuelo panorámico sobre las montañas Three Sisters, Spray Valley y Goat Range.", pt: "Voo panorâmico sobre as montanhas Three Sisters, Spray Valley e Goat Range." },
+        pricing: { adult: "$320", youth: "N/A", child: "$160", childAge: "6-12" },
+        notes: {
+          en: "Does not operate weekends and holidays",
+          fr: "Ne fonctionne pas les fins de semaine et jours fériés",
+          de: "Sonn- und feiertags kein Betrieb",
+          nl: "Rijdt niet in het weekend en op feestdagen",
+          it: "Non opera nei fine settimana e nei giorni festivi",
+          es: "No opera fines de semana ni festivos",
+          pt: "Não opera fins de semana e feriados"
+        }
+      },
+      {
+        id: "act-3",
+        destination: "Banff",
+        province: "Alberta",
+        title: { en: "Helicopter Tour: Mount Assiniboine (35 min)", fr: "Tour en Hélicoptère : Mont Assiniboine (35 min)", de: "Hubschrauberflug: Mount Assiniboine (35 Min.)", nl: "Helikoptervlucht: Mount Assiniboine (35 min)", it: "Volo in Elicottero: Monte Assiniboine (35 min)", es: "Vuelo en Helicóptero: Monte Assiniboine (35 min)", pt: "Voo de Helicóptero: Monte Assiniboine (35 min)" },
+        image: "mountain-flight",
+        description: { en: "Flightseeing tour featuring views of the Olympic Nordic Centre, Sundance Range, Spray Lakes, Bow & Spray Valleys, Hidden Glacier, Three Sisters and Mount Assiniboine.", fr: "Vol panoramique offrant une vue sur le centre nordique olympique, la chaîne Sundance, le glacier Hidden et le mont Assiniboine.", de: "Spektakulärer Rundflug mit Blick auf das Olympic Nordic Centre, Sundance Range, Hidden Glacier und Mount Assiniboine.", nl: "Panoramasvlucht met uitzicht op het Olympic Nordic Centre, Sundance Range, Spray Lakes, Hidden Glacier en Mount Assiniboine.", it: "Volo panoramico con vista sull'Olympic Nordic Centre, Sundance Range, Hidden Glacier e Monte Assiniboine.", es: "Vuelo panorámico con vistas al Centro Olímpico Nórdico, Sundance Range, Glaciar Oculto y Monte Assiniboine.", pt: "Voo panorâmico com vistas do Centro Olímpico Nórdico, Sundance Range, Glaciar Oculto e Monte Assiniboine." },
+        pricing: { adult: "$440", youth: "N/A", child: "$220", childAge: "6-12" },
+        notes: {
+          en: "Min. age 6 years",
+          fr: "Âge minimum : 6 ans",
+          de: "Mindestalter 6 Jahre",
+          nl: "Min. leeftijd 6 jaar",
+          it: "Età minima 6 anni",
+          es: "Edad mínima 6 años",
+          pt: "Idade mínima 6 anos"
+        }
+      },
+      {
+        id: "act-4",
+        destination: "Banff",
+        province: "Alberta",
+        title: { en: "Gondola Ride (2 hours)", fr: "Téléphérique de Banff (2h)", de: "Gondelbahn Banff (2 Std.)", nl: "Gondelbaan Banff (2 uur)", it: "Funivia di Banff (2 ore)", es: "Teleférico de Banff (2h)", pt: "Gôndola de Banff (2h)" },
+        image: "gondola",
+        description: { en: "A gondola ride up Sulphur Mountain and access to boardwalk hiking trails along the ridge of the mountain. Restaurants available at the summit.", fr: "Montée en téléphérique sur le mont Sulphur et accès aux sentiers de promenade sur la crête.", de: "Fahrt auf den Sulphur Mountain mit Zugang zu Wanderwegen entlang des Kamms.", nl: "Rit met de gondelbaan naar Sulphur Mountain en toegang tot de wandelpaden op de bergkam.", it: "Corsa in funivia sul Sulphur Mountain e accesso ai sentieri lungo la cresta.", es: "Paseo en teleférico al Monte Sulphur y acceso a senderos en la cumbre.", pt: "Passeio de gôndola até a Sulphur Mountain com acesso a trilhas na crista." },
+        pricing: { adult: "$90", youth: "N/A", child: "$60", childAge: "6-15" },
+        notes: {
+          en: "Self-guided walk on summit",
+          fr: "Promenade libre au sommet",
+          de: "Selbstgeführter Spaziergang auf dem Gipfel",
+          nl: "Zelfstandige wandeling op de top",
+          it: "Passeggiata libera sulla cima",
+          es: "Paseo libre en la cumbre",
+          pt: "Caminhada livre no topo"
+        }
+      },
+      {
+        id: "act-5",
+        destination: "Banff",
+        province: "Alberta",
+        title: { en: "Lake Louise & Columbia Icefields Excursion (9 hours)", fr: "Excursion Lac Louise et Champ de Glace Columbia (9h)", de: "Ausflug Lake Louise & Columbia Icefield (9 Std.)", nl: "Excursie Lake Louise & Columbia Icefields (9 uur)", it: "Escursione Lake Louise e Columbia Icefield (9 ore)", es: "Excursión Lake Louise y Campos de Hielo Columbia (9h)", pt: "Excursão Lake Louise e Columbia Icefield (9h)" },
+        image: "icefield",
+        description: { en: "Stop at Lake Louise followed by a sightseeing trip along Icefields Parkway to Columbia Icefield. Included is a tour of Athabasca Glacier on an Ice Explorer.", fr: "Arrêt au lac Louise puis trajet panoramique sur la promenade des Glaciers. Inclus un tour sur le glacier Athabasca en Ice Explorer.", de: "Stopp am Lake Louise und Fahrt auf dem Icefields Parkway. Inklusive Tour auf den Athabasca-Gletscher mit dem Ice Explorer.", nl: "Stop bij Lake Louise gevolgd door een panoramische rit over de Icefields Parkway naar het Columbia Icefield.", it: "Tappa a Lake Louise e viaggio lungo la Icefields Parkway. Include il tour del ghiacciaio Athabasca.", es: "Parada en Lake Louise y recorrido por la Icefields Parkway. Incluye paseo por el glaciar Athabasca.", pt: "Parada em Lake Louise e passeio pela Icefields Parkway. Inclui passeio pelo glaciar Athabasca." },
+        pricing: { adult: "$275", youth: "N/A", child: "$140", childAge: "6-15" },
+        notes: {
+          en: "Includes Ice Explorer Snocoach ticket",
+          fr: "Comprend le billet Ice Explorer Snocoach",
+          de: "Inklusive Ticket für den Ice Explorer Snocoach",
+          nl: "Inclusief ticket voor de Ice Explorer Snocoach",
+          it: "Include il biglietto Ice Explorer Snocoach",
+          es: "Incluye boleto para el Ice Explorer Snocoach",
+          pt: "Inclui bilhete para o Ice Explorer Snocoach"
+        }
+      },
+      {
+        id: "act-6",
+        destination: "Jasper",
+        province: "Alberta",
+        title: { en: "Easy Rafting / Scenic Float Trip (2.5 hours)", fr: "Rafting Paisible / Descente Panoramique (2,5h)", de: "Entpannte Rafting- / Flussfahrt (2,5 Std.)", nl: "Ontspannen Rafting / Panoramische Boottocht (2,5 uur)", it: "Rafting Dolce / Discesa Panoramica (2,5 ore)", es: "Rafting Tranquilo / Paseo Panorámico (2.5h)", pt: "Rafting Tranquilo / Passeio Fluvial (2,5h)" },
+        image: "rafting",
+        description: { en: "1.5-hour float trip on the Athabasca River through alternating short rapids and calm waters with an experienced guide.", fr: "Descente de 1,5h sur la rivière Athabasca entre petits rapides et eaux calmes avec un guide.", de: "1,5-stündige Flussfahrt auf dem Athabasca River durch kleine Stromschnellen und ruhiges Gewässer.", nl: "1,5 uur durende tocht op de Athabasca-rivier met afwisselend lichte versnellingen en rustig water.", it: "Discesa di 1,5 ore sul fiume Athabasca attraverso rapide leggere e acque calme.", es: "Recorrido de 1,5 horas por el río Athabasca alternando rápidos suaves y aguas tranquilas.", pt: "Passeio de 1,5 horas pelo rio Athabasca alternando pequenos rápidos e águas calmas." },
+        pricing: { adult: "$95", youth: "$40", youthAge: "6-17", child: "$20", childAge: "3-5" },
+        notes: {
+          en: "Suitable for families and all skill levels",
+          fr: "Convient aux familles et à tous les niveaux",
+          de: "Für Familien und alle Könnerstufen geeignet",
+          nl: "Geschikt voor gezinnen en alle niveaus",
+          it: "Adatto a famiglie e a tutti i livelli",
+          es: "Apto para familias y todos los niveles",
+          pt: "Adequado para famílias e todos os níveis"
+        }
+      },
+      {
+        id: "act-7",
+        destination: "Jasper",
+        province: "Alberta",
+        title: { en: "Spirit Island Cruise on Maligne Lake (3 hours)", fr: "Croisière Île Spirit sur le Lac Maligne (3h)", de: "Spirit Island Bootsfahrt auf dem Maligne Lake (3 Std.)", nl: "Spirit Island Cruise op Maligne Lake (3 uur)", it: "Crociera Spirit Island sul Lago Maligne (3 ore)", es: "Crucero a Spirit Island en Lago Maligne (3h)", pt: "Cruzeiro Spirit Island no Lago Maligne (3h)" },
+        image: "lake-cruise",
+        description: { en: "1.5-hour narrated cruise of Maligne Lake in a heated glass-enclosed cruise boat with licensed Coast Guard crew. Includes photo stop on Spirit Island.", fr: "Croisière commentée de 1,5h sur le lac Maligne à bord d'un bateau chauffé. Inclut un arrêt photo sur la célèbre île Spirit.", de: "1,5-stündige kommentierte Bootsfahrt auf dem Maligne Lake in einem beheizten Panoramaboot. Fotostopp auf Spirit Island.", nl: "1,5 uur durende cruise met gids over Maligne Lake in een verwarmde glazen boot. Fotostop bij Spirit Island.", it: "Crociera di 1,5 ore sul Lago Maligne su barca riscaldata. Include sosta fotografica sulla famosa Spirit Island.", es: "Crucero narrado de 1,5 horas por el Lago Maligne en barco climatizado. Parada para fotos en Spirit Island.", pt: "Cruzeiro narrado de 1,5 horas pelo Lago Maligne em barco aquecido. Parada para fotos na ilha Spirit Island." },
+        pricing: { adult: "$110", youth: "N/A", child: "$75", childAge: "6-15" },
+        notes: {
+          en: "Heated glass-enclosed cruise boat",
+          fr: "Bateau de croisière chauffé et vitré",
+          de: "Beheiztes Panoramaboot mit Glasüberdachung",
+          nl: "Verwarmde glazen boot",
+          it: "Barca da crociera riscaldata con vetrate",
+          es: "Barco climatizado y acristalado",
+          pt: "Barco aquecido e panorâmico"
+        }
+      },
+      {
+        id: "act-8",
+        destination: "Jasper",
+        province: "Alberta",
+        title: { en: "Jasper Downtown Foodie Tour (3 hours)", fr: "Tour Gastronomique du Centre-Ville de Jasper (3h)", de: "Kulinarische Tour durch Jasper (3 Std.)", nl: "Culinair Wandeltour in Jasper Centrum (3 uur)", it: "Tour Gastronomico di Jasper (3 ore)", es: "Tour Gastronómico por el Centro de Jasper (3h)", pt: "Tour Gastronômico no Centro de Jasper (3h)" },
+        image: "food-tour",
+        description: { en: "Guided 1.5 km walking tour learning Jasper's history while visiting 4 restaurants, tasting 4 handpicked dishes each paired with an alcoholic beverage.", fr: "Marche guidée de 1,5 km au cœur de l'histoire de Jasper, arrêt dans 4 restaurants avec dégustation de 4 plats et boissons.", de: "Geführter 1,5 km Spaziergang durch Jasper mit Besuch von 4 Restaurants. 4 Speisen gepaart mit passenden Getränken.", nl: "Begeleide wandeling van 1,5 km door het centrum van Jasper. Bezoek 4 top-restaurants en proef 4 gerechten met drankje.", it: "Passeggiata guidata di 1,5 km visitando 4 ristoranti con degustazione di 4 piatti e bevande.", es: "Paseo guiado de 1,5 km visitando 4 restaurantes con degustación de platos y bebidas.", pt: "Caminhada guiada de 1,5 km visitando 4 restaurantes com degustação de pratos e bebidas." },
+        pricing: { adult: "$150", youth: "N/A", child: "N/A" },
+        notes: {
+          en: "Guaranteed departures. Must be 18+.",
+          fr: "Départs garantis. Âge minimum 18 ans.",
+          de: "Garantierte Abfahrten. Ab 18 Jahren.",
+          nl: "Gegarandeerde vertrekken. Minimaal 18 jaar.",
+          it: "Partenze garantite. Età minima 18 anni.",
+          es: "Salidas garantizadas. Mayores de 18 años.",
+          pt: "Partidas garantidas. Idade mínima 18 anos."
+        }
+      },
+
+      // ==========================================
+      // 3. ONTARIO
+      // ==========================================
+      {
+        id: "act-10",
+        destination: "Rockport",
+        province: "Ontario",
+        title: { en: "1000 Islands Cruise (1 hour)", fr: "Croisière des 1000 Îles (1h)", de: "1000 Islands Schifffahrt (1 Std.)", nl: "1000 Islands Rondvaart (1 uur)", it: "Crociera delle 1000 Isole (1 ora)", es: "Crucero por las 1000 Islas (1h)", pt: "Cruzeiro pelas 1000 Ilhas (1h)" },
+        image: "island-cruise",
+        description: { en: "1-hour cruise through the 1000 Islands on the St. Lawrence River featuring Boldt Castle, Zavikon Island and Millionaire's Row.", fr: "Croisière d'une heure au cœur des 1000 îles sur le fleuve Saint-Laurent : château Boldt et l'allée des Millionnaires.", de: "1-stündige Schifffahrt durch die 1000 Islands auf dem St.-Lorenz-Strom mit Blick auf Boldt Castle und Millionaire's Row.", nl: "1 uur durende rondvaart door het hart van de 1000 Islands op de St. Lawrence-rivier met zicht op Boldt Castle.", it: "Crociera di 1 ora nel cuore delle 1000 Isole sul fiume San Lorenzo con vista sul Boldt Castle.", es: "Crucero de 1 hora por las 1000 Islas en el río San Lorenzo contemplando el Castillo Boldt.", pt: "Cruzeiro de 1 hora pelas 1000 Ilhas no rio São Lourenço contemplando o Castelo Boldt." },
+        pricing: { adult: "$40", youth: "N/A", child: "$30", childAge: "2-12" },
+        notes: {
+          en: "Departs from Rockport Pier",
+          fr: "Départ du quai de Rockport",
+          de: "Abfahrt vom Rockport Pier",
+          nl: "Vertrekt vanaf Rockport Pier",
+          it: "Partenza dal molo di Rockport",
+          es: "Salidas desde el muelle de Rockport",
+          pt: "Partidas do píer de Rockport"
+        }
+      },
+      {
+        id: "act-11",
+        destination: "Niagara Falls",
+        province: "Ontario",
+        title: { en: "Voyage to the Falls Boat Tour (15 min)", fr: "Croisière au Cœur des Chutes Voyage to the Falls (15 min)", de: "Bootstour Voyage to the Falls (15 Min.)", nl: "Boottocht Voyage to the Falls (15 min)", it: "Tour in Barca Voyage to the Falls (15 min)", es: "Paseo en Barco Voyage to the Falls (15 min)", pt: "Passeio de Barco Voyage to the Falls (15 min)" },
+        image: "niagara-boat",
+        description: { en: "15-minute catamaran boat tour of the Great Gorge, American Falls, Bridal Veil Falls, and mighty Horseshoe Falls with 360 viewing decks.", fr: "Tour de 15 minutes en catamaran vers les chutes américaines, le Voile de la Mariée et les puissantes chutes Horseshoe.", de: "15-minütige Fahrt mit dem Katamaran zu den American Falls, Bridal Veil Falls und den Horseshoe Falls.", nl: "15 minuten durende catamaran-boottocht langs de Great Gorge, American Falls en Horseshoe Falls.", it: "Tour di 15 minuti in catamarano verso le American Falls, Bridal Veil Falls e le imponenti Horseshoe Falls.", es: "Recorrido de 15 minutos en catamarán hacia las cataratas americanas, Velas de Novia y Horseshoe Falls.", pt: "Passeio de 15 minutos em catamaran em direção às Cataratas Americanas e Horseshoe Falls." },
+        pricing: { adult: "$55", youth: "N/A", child: "$40", childAge: "3-12" },
+        notes: {
+          en: "Includes souvenir mist poncho",
+          fr: "Comprend un poncho souvenir contre la brume",
+          de: "Inklusive Souvenir-Regenponcho",
+          nl: "Inclusief souvenir regenponcho",
+          it: "Include poncho souvenir impermeabile",
+          es: "Incluye poncho souvenir para la bruma",
+          pt: "Inclui poncho souvenir impermeável"
+        }
+      },
+      {
+        id: "act-12",
+        destination: "Niagara Falls",
+        province: "Ontario",
+        title: { en: "Niagara Helicopter Tour (9 min)", fr: "Tour en Hélicoptère à Niagara (9 min)", de: "Hubschrauberflug Niagara Falls (9 Min.)", nl: "Helikoptervlucht Niagara Falls (9 min)", it: "Volo in Elicottero a Niagara (9 min)", es: "Vuelo en Helicóptero sobre Niagara (9 min)", pt: "Voo de Helicóptero em Niagara (9 min)" },
+        image: "niagara-heli",
+        description: { en: "9-minute flight with views of Niagara Falls and surrounding region including Niagara River, Whirlpool Rapids, Rainbow Bridge and Horseshoe Falls.", fr: "Vol de 9 minutes offrant une vue aérienne sur les chutes du Niagara, la rivière et les rapides Whirlpool.", de: "9-minütiger Flug mit Blick auf die Niagarafälle, den Niagara River und die Whirlpool Rapids.", nl: "9 minuten durende vlucht met een uitzicht op de Niagara Watervallen en Whirlpool Rapids.", it: "Volo di 9 minuti con spettacolare vista aerea sulle Cascate del Niagara e le rapide Whirlpool.", es: "Vuelo de 9 minutos con vistas aéreas de las Cataratas del Niágara y los rápidos Whirlpool.", pt: "Voo de 9 minutos com vistas aéreas das Cataratas do Niágara e dos rápidos Whirlpool." },
+        pricing: { adult: "$185", youth: "N/A", child: "$115", childAge: "2-11" },
+        notes: {
+          en: "Weather permitting",
+          fr: "Sous réserve des conditions météorologiques",
+          de: "Wetterabhängig",
+          nl: "Afhankelijk van het weer",
+          it: "Soggetto alle condizioni meteorologiche",
+          es: "Sujeto a condiciones meteorológicas",
+          pt: "Sujeito às condições meteorológicas"
+        }
+      },
+      {
+        id: "act-13",
+        destination: "Niagara Falls",
+        province: "Ontario",
+        title: { en: "Niagara Skywheel", fr: "Grande Roue Niagara Skywheel", de: "Riesenrad Niagara Skywheel", nl: "Reuzenrad Niagara Skywheel", it: "Ruota Panoramica Niagara Skywheel", es: "Gran Noria Niagara Skywheel", pt: "Roda Gigante Niagara Skywheel" },
+        image: "ferris-wheel",
+        description: { en: "Ride 175 ft / 53m above Niagara Falls in climate-controlled gondolas for breathtaking views of the falls and gorge, day and night.", fr: "S'élever à 53 m au-dessus des chutes dans des nacelles climatisées offrant une vue panoramique de jour comme de nuit.", de: "Fahrt in 53m Höhe über den Niagarafällen in klimatisierten Gondeln mit Panoramablick bei Tag und Nacht.", nl: "Stijg naar 53 meter hoogte boven de Niagara Watervallen in geconditioneerde gondels met panoramisch uitzicht.", it: "Sali a 53 metri d'altezza sulle Cascate del Niagara in cabine climatizzate con vista panoramica.", es: "Suba a 53 metros sobre las cataratas en cabinas climatizadas con panorámicas de día y de noche.", pt: "Suba a 53 metros sobre as cataratas em cabines climatizadas com vistas panorâmicas de dia e à noite." },
+        pricing: { adult: "$18", youth: "N/A", child: "$8", childAge: "0-12" },
+        notes: {
+          en: "Open day and night",
+          fr: "Ouvert jour et nuit",
+          de: "Tag und Nacht geöffnet",
+          nl: "Dag en nacht geopend",
+          it: "Aperto giorno e notte",
+          es: "Abierto de día y de noche",
+          pt: "Aberto de dia e à noite"
+        }
+      },
+
+      // ==========================================
+      // 4. QUEBEC (EAST)
+      // ==========================================
+      {
+        id: "act-14",
+        destination: "Quebec City",
+        province: "Quebec",
+        title: { en: "Whalewatching Excursion (Full Day)", fr: "Excursion Observation des Baleines (Journée complète)", de: "Tagesausflug Walbeobachtung (Ganztags)", nl: "Dagexcursie Walvisspotten (Hele dag)", it: "Escursione Avvistamento Balene (Intera giornata)", es: "Excursión Avistamiento de Ballenas (Día completo)", pt: "Excursão Observação de Baleias (Dia inteiro)" },
+        image: "beluga",
+        description: { en: "An excursion to Tadoussac area for a 3-hour whale watching cruise on St. Lawrence River. Return journey includes a stop at Montmorency Falls.", fr: "Excursion vers Tadoussac pour une croisière de 3h d'observation des baleines sur le St-Laurent. Retour avec arrêt aux chutes Montmorency.", de: "Tagesausflug nach Tadoussac für eine 3-stündige Walbeobachtungsfahrt. Rückfahrt mit Stopp an den Montmorency-Wasserfällen.", nl: "Dagtocht naar Tadoussac voor een 3 uur durende boottocht walvisspotten. Terugreis inclusief stop bij Montmorency-watervallen.", it: "Escursione a Tadoussac per una crociera di 3 ore per l'avvistamento delle balene. Rientro con sosta alle cascate Montmorency.", es: "Excursión a Tadoussac para un crucero de 3 horas de avistamiento de ballenas. Regreso con parada en la Cascada Montmorency.", pt: "Excursão a Tadoussac para cruzeiro de 3 horas de observação de baleias. Regresso com parada na cascata Montmorency." },
+        pricing: { adult: "$160", youth: "N/A", child: "$105", childAge: "3-12" },
+        notes: {
+          en: "Minimum 19 passengers required",
+          fr: "Minimum de 19 passagers requis",
+          de: "Mindestens 19 Passagiere erforderlich",
+          nl: "Minimaal 19 passagiers vereist",
+          it: "Minimo 19 passeggeri richiesti",
+          es: "Mínimo 19 pasajeros requeridos",
+          pt: "Mínimo de 19 passageiros necessário"
+        }
+      },
+      {
+        id: "act-15",
+        destination: "Wendake",
+        province: "Quebec",
+        title: { en: "Traditional Huron Site Onhoüa Chetek8e", fr: "Site Traditionnel Huron Onhoüa Chetek8e", de: "Traditionelles Huronen-Dorf Onhoüa Chetek8e", nl: "Traditioneel Huron-Dorp Onhoüa Chetek8e", it: "Sito Tradizionale Uroni Onhoüa Chetek8e", es: "Sitio Tradicional Hurón Onhoüa Chetek8e", pt: "Aldeia Tradicional Huron Onhoüa Chetek8e" },
+        image: "indigenous",
+        description: { en: "Discover Huron history and culture in an authentic recreation of a Quebec Indian village. Guided tour and visit to giant tepee demonstrates lifestyle.", fr: "Découvrez l'histoire et la culture des Hurons-Wendat dans la reconstitution d'un village autochtone. Visite guidée et tipi géant.", de: "Entdecken Sie die Kultur der Huronen in einem nachgebauten Indianerdorf. Geführte Tour und Riesen-Tipi-Besichtigung.", nl: "Ontdek de Huronen-geschiedenis en cultuur in een authentieke replica van een inheems dorp. Begeleide tour en bezoek aan een tipi.", it: "Scopri la storia e la cultura degli Uroni in una fedele ricostruzione di un villaggio indigeno. Tour guidato e visita al tepee gigante.", es: "Descubra la historia y cultura Huron en una auténtica aldea indígena. Visita guiada y tepee gigante.", pt: "Descubra a história e cultura Huron em uma autêntica aldeia indígena. Visita guiada e tepee gigante." },
+        pricing: { adult: "$22", youth: "$17", youthAge: "13-17", child: "$15", childAge: "7-12" },
+        notes: {
+          en: "Guided cultural tour included",
+          fr: "Visite culturelle guidée incluse",
+          de: "Inklusive geführter Kultur-Tour",
+          nl: "Inclusief begeleide culturele tour",
+          it: "Tour culturale guidato incluso",
+          es: "Visita cultural guiada incluida",
+          pt: "Passeio cultural guiado incluído"
+        }
+      }
+    ];
+
+    let currentLang = 'en';
+    let editMode = false;
+    let activities = [];
+    let tips = [];
+
+    function getProvinceLabel(prov) {
+      const dict = uiTranslations[currentLang] || uiTranslations.en;
+      if (prov === 'British Columbia') return dict.prov_bc || prov;
+      if (prov === 'Alberta') return dict.prov_ab || prov;
+      if (prov === 'Ontario') return dict.prov_on || prov;
+      if (prov === 'Quebec') return dict.prov_qc || prov;
+      return prov;
+    }
+
+    function initApp() {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('admin') === 'true' || urlParams.get('edit') === 'secret') {
+        const toggleBtn = document.getElementById('edit-toggle-btn');
+        if (toggleBtn) {
+          toggleBtn.classList.remove('hidden');
+          toggleBtn.classList.add('flex');
+        }
+      }
+
+      const storedActivities = localStorage.getItem('jonview_activities_2026_prov_2');
+      const storedTips = localStorage.getItem('jonview_tips_2026_prov_2');
+
+      activities = storedActivities ? JSON.parse(storedActivities) : initialActivities;
+      tips = storedTips ? JSON.parse(storedTips) : initialTips;
+
+      renderStaticTranslations();
+      renderActivities();
+      renderTips();
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function changeLanguage(lang) {
+      currentLang = lang;
+      renderStaticTranslations();
+      renderActivities();
+      renderTips();
+    }
+
+    function renderStaticTranslations() {
+      const dict = uiTranslations[currentLang] || uiTranslations.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      const searchInput = document.getElementById('search-input');
+      if (searchInput) {
+        const placeholders = {
+          en: "Search activities by title, location or keyword...",
+          fr: "Rechercher par titre, ville ou mot-clé...",
+          de: "Aktivitäten nach Titel, Ort oder Begriff suchen...",
+          nl: "Zoek activiteiten op titel, locatie of trefwoord...",
+          it: "Cerca attività per titolo, luogo o parola chiave...",
+          es: "Buscar actividades por título, lugar o palabra clave...",
+          pt: "Pesquisar atividades por título, local ou palavra-chave..."
+        };
+        searchInput.placeholder = placeholders[currentLang] || placeholders.en;
+      }
+    }
+
+    function getLoc(obj, lang = currentLang) {
+      if (!obj) return '';
+      if (typeof obj === 'string') return obj;
+      return obj[lang] || obj.en || Object.values(obj)[0] || '';
+    }
+
+    function getImageSvg(type) {
+      const bgColors = ['bg-blue-600', 'bg-emerald-600', 'bg-indigo-600', 'bg-amber-600', 'bg-rose-600'];
+      const randomBg = bgColors[Math.abs(type.length) % bgColors.length];
+      
+      return `
+        <div class="${randomBg} text-white w-full h-44 flex flex-col items-center justify-center relative overflow-hidden group-hover:scale-105 transition-transform duration-500">
+          <div class="absolute inset-0 bg-black/20"></div>
+          <div class="relative z-10 text-center p-4">
+            <i data-lucide="${getIconForType(type)}" class="w-12 h-12 mx-auto mb-2 stroke-[1.5]"></i>
+            <span class="text-xs tracking-widest uppercase font-bold opacity-80">Jonview Experience</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function getIconForType(type) {
+      const t = (type || '').toLowerCase();
+      if (t.includes('whale') || t.includes('beluga')) return 'waves';
+      if (t.includes('heli') || t.includes('flight') || t.includes('plane')) return 'plane';
+      if (t.includes('gondola')) return 'mountain';
+      if (t.includes('raft') || t.includes('boat') || t.includes('cruise') || t.includes('island')) return 'ship';
+      if (t.includes('food')) return 'utensils';
+      if (t.includes('ice') || t.includes('glacier')) return 'snowflake';
+      if (t.includes('ferris') || t.includes('wheel')) return 'disc';
+      if (t.includes('indigenous') || t.includes('huron')) return 'landmark';
+      return 'compass';
+    }
+
+    function renderActivities() {
+      const grid = document.getElementById('activities-grid');
+      const noResults = document.getElementById('no-results');
+      if (!grid) return;
+
+      const searchValue = (document.getElementById('search-input')?.value || '').toLowerCase();
+      const selectedRegion = document.getElementById('region-filter')?.value || 'ALL';
+      const selectedProvince = document.getElementById('province-filter')?.value || 'ALL';
+
+      const filtered = activities.filter(act => {
+        const title = getLoc(act.title).toLowerCase();
+        const desc = getLoc(act.description).toLowerCase();
+        const notes = getLoc(act.notes).toLowerCase();
+        const dest = (act.destination || '').toLowerCase();
+        const prov = (act.province || '').toLowerCase();
+        const matchesSearch = title.includes(searchValue) || desc.includes(searchValue) || notes.includes(searchValue) || dest.includes(searchValue) || prov.includes(searchValue);
+        const matchesRegion = (selectedRegion === 'ALL') || (act.destination === selectedRegion);
+        const matchesProvince = (selectedProvince === 'ALL') || (act.province === selectedProvince);
+
+        return matchesSearch && matchesRegion && matchesProvince;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        noResults?.classList.remove('hidden');
+        return;
+      }
+
+      noResults?.classList.add('hidden');
+      const dict = uiTranslations[currentLang] || uiTranslations.en;
+
+      grid.innerHTML = filtered.map(act => {
+        const titleText = getLoc(act.title);
+        const descText = getLoc(act.description);
+        const notesText = getLoc(act.notes);
+        const editableClass = editMode ? 'editable-active' : '';
+        const editableAttr = editMode ? 'contenteditable="true"' : '';
+        const provinceDisplay = getProvinceLabel(act.province);
+
+        const parsePriceInfo = (val, explicitAge) => {
+          if (!val || val === 'N/A') return { price: 'N/A', age: '' };
+          let match = val.match(/(.*?)\s*\((.*?)\)/);
+          if (match) return { price: match[1].trim(), age: match[2].trim() };
+          return { price: val.trim(), age: explicitAge || '' };
+        };
+
+        const youthInfo = parsePriceInfo(act.pricing?.youth, act.pricing?.youthAge);
+        const childInfo = parsePriceInfo(act.pricing?.child, act.pricing?.childAge);
+
+        return `
+          <div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200 flex flex-col group relative">
+            ${editMode ? `
+              <button onclick="deleteActivity('${act.id}')" class="absolute top-3 right-3 z-20 bg-red-600 text-white p-1.5 rounded-full shadow hover:bg-red-700 transition" title="Delete Activity">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            ` : ''}
+
+            <div class="relative overflow-hidden">
+              ${getImageSvg(act.image || act.title.en)}
+              <div class="absolute top-3 left-3 bg-slate-900/80 backdrop-blur-md text-white text-xs font-bold px-3 py-1 rounded-full border border-white/20">
+                ${act.destination}
+              </div>
+              <div class="absolute bottom-3 right-3 bg-red-600/90 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-md uppercase tracking-wider">
+                ${provinceDisplay}
+              </div>
+            </div>
+
+            <div class="p-5 flex-grow flex flex-col justify-between space-y-4">
+              <div>
+                <h3 id="act-title-${act.id}" ${editableAttr} onblur="updateActivityField('${act.id}', 'title', this.innerText)" class="text-lg font-bold text-slate-900 leading-snug ${editableClass}">
+                  ${titleText}
+                </h3>
+                <p id="act-desc-${act.id}" ${editableAttr} onblur="updateActivityField('${act.id}', 'description', this.innerText)" class="text-xs text-slate-600 mt-2 line-clamp-3 leading-relaxed ${editableClass}">
+                  ${descText}
+                </p>
+              </div>
+
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs space-y-1.5">
+                <div class="flex justify-between items-center text-slate-700">
+                  <span class="font-medium text-slate-500">${dict.adult}:</span>
+                  <span id="act-pr-adult-${act.id}" ${editableAttr} onblur="updateActivityPrice('${act.id}', 'adult', this.innerText)" class="font-bold text-slate-900 ${editableClass}">${act.pricing?.adult || 'N/A'}</span>
+                </div>
+                ${youthInfo.price && youthInfo.price !== 'N/A' ? `
+                  <div class="flex justify-between items-center text-slate-700">
+                    <span class="font-medium text-slate-500">${dict.youth}${youthInfo.age ? ` <span class="text-[11px] font-normal text-slate-400">(${youthInfo.age})</span>` : ''}:</span>
+                    <span id="act-pr-youth-${act.id}" ${editableAttr} onblur="updateActivityPrice('${act.id}', 'youth', this.innerText)" class="font-bold text-slate-900 ${editableClass}">${youthInfo.price}</span>
+                  </div>
+                ` : ''}
+                ${childInfo.price && childInfo.price !== 'N/A' ? `
+                  <div class="flex justify-between items-center text-slate-700">
+                    <span class="font-medium text-slate-500">${dict.child}${childInfo.age ? ` <span class="text-[11px] font-normal text-slate-400">(${childInfo.age})</span>` : ''}:</span>
+                    <span id="act-pr-child-${act.id}" ${editableAttr} onblur="updateActivityPrice('${act.id}', 'child', this.innerText)" class="font-bold text-slate-900 ${editableClass}">${childInfo.price}</span>
+                  </div>
+                ` : ''}
+              </div>
+
+              ${notesText ? `
+                <div class="text-[11px] text-amber-700 bg-amber-50 px-2.5 py-1.5 rounded-lg flex items-center gap-1.5">
+                  <i data-lucide="info" class="w-3.5 h-3.5 flex-shrink-0"></i>
+                  <span id="act-notes-${act.id}" ${editableAttr} onblur="updateActivityField('${act.id}', 'notes', this.innerText)" class="${editableClass}">${notesText}</span>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderTips() {
+      const grid = document.getElementById('tips-grid');
+      if (!grid) return;
+
+      grid.innerHTML = tips.map(tip => {
+        const titleText = getLoc(tip.title);
+        const descText = getLoc(tip.desc);
+        const editableClass = editMode ? 'editable-active' : '';
+        const editableAttr = editMode ? 'contenteditable="true"' : '';
+
+        return `
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center gap-3 mb-2">
+                <div class="p-2.5 rounded-xl bg-blue-50 text-blue-600">
+                  <i data-lucide="${tip.icon || 'info'}" class="w-5 h-5"></i>
+                </div>
+                <h3 id="tip-title-${tip.id}" ${editableAttr} onblur="updateTipField('${tip.id}', 'title', this.innerText)" class="font-bold text-slate-900 text-base ${editableClass}">
+                  ${titleText}
+                </h3>
+              </div>
+              <p id="tip-desc-${tip.id}" ${editableAttr} onblur="updateTipField('${tip.id}', 'desc', this.innerText)" class="text-xs text-slate-600 leading-relaxed ${editableClass}">
+                ${descText}
+              </p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function applyFilters() { renderActivities(); }
+    function setRegionPill(region) {
+      const select = document.getElementById('region-filter');
+      if (select) { select.value = region; applyFilters(); }
+    }
+    function resetFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('region-filter').value = 'ALL';
+      document.getElementById('province-filter').value = 'ALL';
+      applyFilters();
+    }
+
+    function toggleEditMode() {
+      editMode = !editMode;
+      const label = document.getElementById('edit-mode-label');
+      const btn = document.getElementById('edit-toggle-btn');
+      const adminActions = document.getElementById('admin-actions');
+      const addBtn = document.getElementById('add-activity-btn');
+
+      if (editMode) {
+        label.textContent = "Exit Edit Mode";
+        btn.classList.add('bg-yellow-500', 'text-slate-900', 'border-yellow-400');
+        adminActions.classList.remove('hidden');
+        addBtn.classList.remove('hidden');
+        addBtn.classList.add('flex');
+      } else {
+        label.textContent = "Edit Mode";
+        btn.classList.remove('bg-yellow-500', 'text-slate-900', 'border-yellow-400');
+        adminActions.classList.add('hidden');
+        addBtn.classList.add('hidden');
+        addBtn.classList.remove('flex');
+      }
+
+      renderActivities();
+      renderTips();
+    }
+
+    function updateActivityField(id, field, value) {
+      const act = activities.find(a => a.id === id);
+      if (act) {
+        if (typeof act[field] === 'object') act[field][currentLang] = value;
+        else act[field] = value;
+      }
+    }
+
+    function updateActivityPrice(id, type, value) {
+      const act = activities.find(a => a.id === id);
+      if (act && act.pricing) act.pricing[type] = value;
+    }
+
+    function updateTipField(id, field, value) {
+      const tip = tips.find(t => t.id === id);
+      if (tip) {
+        if (typeof tip[field] === 'object') tip[field][currentLang] = value;
+        else tip[field] = value;
+      }
+    }
+
+    function saveChanges() {
+      localStorage.setItem('jonview_activities_2026_prov_2', JSON.stringify(activities));
+      localStorage.setItem('jonview_tips_2026_prov_2', JSON.stringify(tips));
+      showNotification("Changes saved to local storage!");
+    }
+
+    function exportData() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ activities, tips }, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `jonview_activities_2026_${currentLang}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    }
+
+    function resetData() {
+      if (confirm("Reset all data to default flyer version?")) {
+        localStorage.removeItem('jonview_activities_2026_prov_2');
+        localStorage.removeItem('jonview_tips_2026_prov_2');
+        activities = initialActivities;
+        tips = initialTips;
+        renderActivities();
+        renderTips();
+        showNotification("Reset to original data.");
+      }
+    }
+
+    function deleteActivity(id) {
+      if (confirm("Delete this activity?")) {
+        activities = activities.filter(a => a.id !== id);
+        renderActivities();
+      }
+    }
+
+    function openAddModal() { document.getElementById('activity-modal').classList.remove('hidden'); }
+    function closeModal() { document.getElementById('activity-modal').classList.add('hidden'); }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const newAct = {
+        id: 'act-' + Date.now(),
+        destination: document.getElementById('form-destination').value || 'Canada',
+        province: document.getElementById('form-province').value || 'British Columbia',
+        title: { en: document.getElementById('form-title').value },
+        image: document.getElementById('form-image').value || 'mountain',
+        description: { en: document.getElementById('form-description').value },
+        pricing: {
+          adult: document.getElementById('form-price-adult').value || 'N/A',
+          youth: document.getElementById('form-price-youth').value || 'N/A',
+          child: document.getElementById('form-price-child').value || 'N/A'
+        },
+        notes: { en: document.getElementById('form-notes').value || '' }
+      };
+
+      activities.unshift(newAct);
+      closeModal();
+      renderActivities();
+      showNotification("New activity added!");
+    }
+
+    function showNotification(msg) {
+      const toast = document.createElement('div');
+      toast.className = 'fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl z-50 text-xs sm:text-sm flex items-center gap-2 border border-slate-700 animate-bounce';
+      toast.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i> ${msg}`;
+      document.body.appendChild(toast);
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    window.onload = function() { initApp(); };
+  </script>
+</body>
+</html>
